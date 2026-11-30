@@ -28,6 +28,7 @@ Set `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` (or legacy `SUPABASE_ANON_KEY`
 | [`17a-afl-teams.sql`](supabase/17a-afl-teams.sql) / [`17b`](supabase/17b-afl-season-lock-rls.sql) / [`17c`](supabase/17c-afl-open-pool.sql) | AFL setup steps 1–3 |
 | [`17-afl-setup.sql`](supabase/17-afl-setup.sql) | Same as 17a+17b+17c in one file (optional) |
 | [`update-ou-lines-afl-2026.sql`](supabase/update-ou-lines-afl-2026.sql) | Update **AFL** win-total O/U lines only (keeps records and picks) |
+| [`update-afl-pick-unlock-2027.sql`](supabase/update-afl-pick-unlock-2027.sql) | Open AFL pick editing until 2027 season start (Supabase + app lock) |
 | [`update-ou-lines-2026-27.sql`](supabase/update-ou-lines-2026-27.sql) | Update **2026–27** win-total O/U lines only (keeps records and picks) |
 | [`update-ou-lines-phi-por-gsw-phx-oct-2026.sql`](supabase/update-ou-lines-phi-por-gsw-phx-oct-2026.sql) | **Line moves:** PHI 49.5→50.5, POR 41.5→42.5, GSW 40.5→35.5, PHX 40.5→39.5 |
 | [`04-league-submit-and-roster.sql`](supabase/04-league-submit-and-roster.sql) | Submit picks, league roster, gated visibility of others’ picks |

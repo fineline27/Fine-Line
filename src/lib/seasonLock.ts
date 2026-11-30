@@ -4,8 +4,8 @@ import type { SportId } from '../contexts/SportContext';
 
 /** First NBA tip 5:30 am ACDT Wed 21 Oct 2026 → 2026-10-20T19:00:00.000Z */
 const DEFAULT_NBA_LOCK_ISO = '2026-10-20T19:00:00.000Z';
-/** AFL 2026 Opening Round first bounce (7:30 pm AEDT Thu 5 Mar 2026). */
-const DEFAULT_AFL_LOCK_ISO = '2026-03-05T08:30:00.000Z';
+/** AFL 2027 Opening Round first bounce (7:30 pm AEDT Thu 11 Mar 2027) — picks lock like NBA preseason. */
+const DEFAULT_AFL_LOCK_ISO = '2027-03-11T08:30:00.000Z';
 
 type ExpoExtra = {
   nbaSeasonLockIso?: string;

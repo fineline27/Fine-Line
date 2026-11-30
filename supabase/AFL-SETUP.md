@@ -8,6 +8,8 @@ Supabase SQL Editor can be awkward with long files. **Do not paste one giant blo
 | 2 | [`17b-afl-season-lock-rls.sql`](17b-afl-season-lock-rls.sql) | 90 |
 | 3 | [`17c-afl-open-pool.sql`](17c-afl-open-pool.sql) | 75 |
 
+**Picks show “Season locked” with no OVER/UNDER?** The database may still use the 2026 lock. Run [`update-afl-pick-unlock-2027.sql`](update-afl-pick-unlock-2027.sql), redeploy the app if needed, and hard-refresh — same pick flow as NBA (toggle, lock line, bonus, submit).
+
 **Lines showing as blank or zero?** Re-run step 1 (`17a-afl-teams.sql`) — it updates O/U on existing rows. Or run `update-ou-lines-afl-2026.sql` only.
 
 **Already have AFL teams?** Run only the steps you need. To refresh **O/U lines only** (~23 lines):
