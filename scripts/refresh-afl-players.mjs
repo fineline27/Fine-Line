@@ -10,6 +10,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const outPath = join(root, 'src/data/afl-players.json');
 const AFL_API = 'https://aflapi.afl.com.au/afl/v2';
 const USER_AGENT = 'FineLinePlayerRefresh/1.0 (https://github.com/fineline27/Fine-Line)';
+const DEFAULT_SQUAD_YEAR = '2027';
 
 const all = [];
 
@@ -25,23 +26,56 @@ async function aflGet(path, params = {}) {
   return res.json();
 }
 
-/** Finds compSeasonId for the current calendar year's Toyota AFL Premiership. */
-async function resolveCompSeasonId() {
+/** Resolve compSeasonId for a Toyota AFL Premiership year (default 2027 for Fine Line picks). */
+async function resolveCompSeasonId(targetYear) {
   const fromEnv = process.env.AFL_COMP_SEASON_ID?.trim();
   if (fromEnv) {
-    return fromEnv;
+    return { id: fromEnv, name: `(env AFL_COMP_SEASON_ID=${fromEnv})` };
   }
 
-  const year = String(new Date().getFullYear());
-  const json = await aflGet('matches', { competitionId: 1, pageSize: 40 });
-  for (const match of json.matches ?? []) {
-    const id = match.compSeason?.id;
-    const name = match.compSeason?.name ?? '';
-    if (id && name.includes(year) && name.includes('Premiership')) {
-      return String(id);
+  const year = String(targetYear);
+  const label = `${year} Toyota AFL Premiership`;
+  const seasons = new Map();
+
+  for (let page = 0; page < 60; page += 1) {
+    const json = await aflGet('matches', { competitionId: 1, pageSize: 100, page });
+    const matches = json.matches ?? [];
+    if (matches.length === 0) {
+      break;
+    }
+    for (const match of matches) {
+      const cs = match.compSeason;
+      if (cs?.id && cs?.name) {
+        seasons.set(cs.id, cs.name);
+      }
+      if (cs?.id && cs.name === label) {
+        return { id: String(cs.id), name: cs.name };
+      }
+    }
+    const numPages = json.meta?.pagination?.numPages;
+    if (typeof numPages === 'number' && page + 1 >= numPages) {
+      break;
     }
   }
-  return '85';
+
+  for (const [id, name] of seasons) {
+    if (name === label) {
+      return { id: String(id), name };
+    }
+  }
+
+  const fallback = [...seasons.entries()]
+    .filter(([, name]) => name.includes('Toyota AFL Premiership'))
+    .sort((a, b) => b[0] - a[0])[0];
+
+  if (fallback) {
+    console.warn(
+      `No comp season for ${label}; using latest premiership: ${fallback[1]} (id ${fallback[0]})`,
+    );
+    return { id: String(fallback[0]), name: fallback[1] };
+  }
+
+  throw new Error(`Could not resolve AFL comp season for ${year}`);
 }
 
 function playerLabel(entry) {
@@ -66,8 +100,10 @@ async function loadSquad(teamId, compSeasonId) {
   }
 }
 
-const compSeasonId = await resolveCompSeasonId();
-console.log(`Using compSeasonId ${compSeasonId}`);
+const targetYear =
+  process.env.AFL_SQUAD_YEAR?.trim() || DEFAULT_SQUAD_YEAR;
+const { id: compSeasonId, name: compSeasonName } = await resolveCompSeasonId(targetYear);
+console.log(`Using ${compSeasonName} (compSeasonId ${compSeasonId})`);
 
 const teamsJson = await aflGet('teams', { pageSize: 100 });
 const menTeams = (teamsJson.teams ?? []).filter(
