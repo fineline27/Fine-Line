@@ -1,7 +1,7 @@
 import type { SportId } from '../contexts/SportContext';
 import { dedupeBonusQuestions } from './bonusDedupe';
 import {
-  NBA_BONUS_QUESTION_TEMPLATES,
+  bonusTemplatesForSport,
   type BonusAnswerRow,
   type BonusQuestion,
 } from '../types/bonus';
@@ -9,14 +9,18 @@ import { fetchMyLeagueIdsForSport } from './sportPicks';
 import { getSupabaseClient } from './supabase';
 
 export async function seedBonusQuestionsForLeague(leagueId: string): Promise<void> {
+  const supabase = getSupabaseClient();
+  const { data: leagueRow } = await supabase.from('leagues').select('sport').eq('id', leagueId).maybeSingle();
+  const sport = leagueRow?.sport ?? 'NBA';
+  const templates = bonusTemplatesForSport(sport);
+
   const existing = await fetchBonusQuestionsForLeague(leagueId);
   const have = new Set(existing.map((q) => q.question_key).filter(Boolean));
-  const missing = NBA_BONUS_QUESTION_TEMPLATES.filter((t) => !have.has(t.key));
+  const missing = templates.filter((t) => !have.has(t.key));
   if (missing.length === 0) {
     return;
   }
 
-  const supabase = getSupabaseClient();
   const rows = missing.map((t) => ({
     league_id: leagueId,
     question_key: t.key,

@@ -56,5 +56,6 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     siteUrl: envFirst('EXPO_PUBLIC_SITE_URL', 'SITE_URL'),
     captchaSiteKey: envFirst('EXPO_PUBLIC_CAPTCHA_SITE_KEY', 'CAPTCHA_SITE_KEY'),
     nbaSeasonLockIso: envFirst('EXPO_PUBLIC_NBA_SEASON_LOCK_ISO', 'NBA_SEASON_LOCK_ISO'),
+    aflSeasonLockIso: envFirst('EXPO_PUBLIC_AFL_SEASON_LOCK_ISO', 'AFL_SEASON_LOCK_ISO'),
   },
 });

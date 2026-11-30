@@ -23,15 +23,22 @@ export function isOpenPoolInviteCode(code: string | undefined | null): boolean {
   );
 }
 
+const JOIN_OPEN_POOL_RPC: Partial<Record<SportId, string>> = {
+  NBA: 'join_open_nba_pool',
+  AFL: 'join_open_afl_pool',
+};
+
 /** Join the sport-wide overall pool so picks and overall rank work without creating a league. */
 export async function ensureOpenPoolMembership(sport: SportId): Promise<void> {
-  if (sport !== 'NBA') {
+  const rpcName = JOIN_OPEN_POOL_RPC[sport];
+  if (!rpcName) {
     return;
   }
 
   const supabase = getSupabaseClient();
+  const inviteCode = OPEN_POOL_INVITE[sport];
 
-  const { error: rpcError } = await supabase.rpc('join_open_nba_pool');
+  const { error: rpcError } = await supabase.rpc(rpcName);
   if (!rpcError) {
     return;
   }
@@ -42,11 +49,13 @@ export async function ensureOpenPoolMembership(sport: SportId): Promise<void> {
   }
 
   try {
-    await joinLeagueByCodeForSport(OPEN_POOL_INVITE.NBA, sport);
+    await joinLeagueByCodeForSport(inviteCode, sport);
   } catch (err) {
     const message = getErrorMessage(err, 'Could not join overall pool');
     if (message.includes('No league found')) {
-      throw new Error(`Overall pool is not set up yet. ${LEAGUE_POOL_FIX_HINT}`);
+      throw new Error(
+        `Overall pool is not set up yet. Run supabase/17a–17c (see AFL-SETUP.md) for AFL. ${LEAGUE_POOL_FIX_HINT}`,
+      );
     }
     if (message.includes('duplicate') || message.includes('23505')) {
       return;

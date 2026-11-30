@@ -14,7 +14,7 @@ export function LegalFooterLinks({ compact = false }: Props) {
   return (
     <View style={[styles.wrap, compact && styles.wrapCompact]}>
       <Text style={styles.disclaimer}>
-        Not affiliated with the NBA or any team. For entertainment only — no cash wagering.
+        Not affiliated with the NBA, AFL, or any team. For entertainment only — no cash wagering.
       </Text>
       <View style={styles.links}>
         <Link href={PRIVACY_HREF}>

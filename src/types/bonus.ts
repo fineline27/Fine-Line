@@ -1,4 +1,6 @@
-export type BonusQuestionKey = 'nba_mvp' | 'nba_champion' | 'nba_roy';
+export type NbaBonusQuestionKey = 'nba_mvp' | 'nba_champion' | 'nba_roy';
+export type AflBonusQuestionKey = 'afl_brownlow' | 'afl_premier' | 'afl_rising_star';
+export type BonusQuestionKey = NbaBonusQuestionKey | AflBonusQuestionKey;
 
 export type BonusQuestion = {
   id: string;
@@ -17,7 +19,7 @@ export type BonusAnswerRow = {
 };
 
 export const NBA_BONUS_QUESTION_TEMPLATES: Array<{
-  key: BonusQuestionKey;
+  key: NbaBonusQuestionKey;
   question_text: string;
   points_worth: number;
 }> = [
@@ -25,3 +27,24 @@ export const NBA_BONUS_QUESTION_TEMPLATES: Array<{
   { key: 'nba_champion', question_text: 'NBA Champion?', points_worth: 1 },
   { key: 'nba_roy', question_text: 'Rookie of the Year?', points_worth: 1 },
 ];
+
+export const AFL_BONUS_QUESTION_TEMPLATES: Array<{
+  key: AflBonusQuestionKey;
+  question_text: string;
+  points_worth: number;
+}> = [
+  { key: 'afl_brownlow', question_text: 'Brownlow Medallist?', points_worth: 1 },
+  { key: 'afl_premier', question_text: 'AFL Premiers?', points_worth: 1 },
+  { key: 'afl_rising_star', question_text: 'Rising Star?', points_worth: 1 },
+];
+
+export function bonusTemplatesForSport(sport: string): Array<{
+  key: BonusQuestionKey;
+  question_text: string;
+  points_worth: number;
+}> {
+  if (sport === 'AFL') {
+    return AFL_BONUS_QUESTION_TEMPLATES;
+  }
+  return NBA_BONUS_QUESTION_TEMPLATES;
+}

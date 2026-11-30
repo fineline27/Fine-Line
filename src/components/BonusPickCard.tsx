@@ -1,13 +1,15 @@
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
+import type { SportId } from '../contexts/SportContext';
+import { allowCustomBonusPlayerName, getBonusPlayerOptions } from '../lib/bonusPlayerOptions';
 import type { BonusQuestion } from '../types/bonus';
-import { NBA_PLAYER_OPTIONS } from '../lib/nbaPlayerOptions';
 import type { Team } from '../types/team';
 import { colors } from '../theme/colors';
 import { InlineOptionList } from './InlineOptionList';
 import { TeamColorBadge } from './TeamColorBadge';
 
 type Props = {
+  sport: SportId;
   question: BonusQuestion;
   answer: string;
   teams: Team[];
@@ -17,6 +19,7 @@ type Props = {
 };
 
 export function BonusPickCard({
+  sport,
   question,
   answer,
   teams,
@@ -24,7 +27,10 @@ export function BonusPickCard({
   saving,
   onChangeAnswer,
 }: Props) {
-  const isChampion = question.question_key === 'nba_champion';
+  const isChampion =
+    question.question_key === 'nba_champion' || question.question_key === 'afl_premier';
+  const playerOptions = getBonusPlayerOptions(sport);
+  const allowCustomPlayer = allowCustomBonusPlayerName(sport);
   const sortedTeams = [...teams].sort((a, b) => a.name.localeCompare(b.name));
 
   if (locked) {
@@ -84,14 +90,15 @@ export function BonusPickCard({
         </ScrollView>
       ) : (
         <InlineOptionList
-          options={NBA_PLAYER_OPTIONS}
+          options={playerOptions}
           value={answer}
           onChange={onChangeAnswer}
-          placeholder="Filter players…"
+          placeholder={allowCustomPlayer ? 'Search or type a player name…' : 'Filter players…'}
           disabled={locked}
           emptyQueryLimit={20}
           filteredLimit={50}
           listMaxHeight={200}
+          allowCustomValue={allowCustomPlayer}
         />
       )}
 

@@ -1,14 +1,18 @@
 import { useEffect, useState } from 'react';
 
+import { useSport } from '../contexts/SportContext';
+import type { SportId } from '../contexts/SportContext';
 import {
   formatSeasonLockCountdown,
   formatSeasonLockLocalDate,
-  getNbaSeasonLockDate,
-  isNbaPickEditingLocked,
-  msUntilNbaSeasonLock,
+  getSeasonLockDate,
+  isPickEditingLocked,
+  msUntilSeasonLock,
 } from '../lib/seasonLock';
 
 export function useSeasonLock() {
+  const { sport } = useSport();
+  const sportId = (sport ?? 'NBA') as SportId;
   const [now, setNow] = useState(() => new Date());
 
   useEffect(() => {
@@ -16,13 +20,14 @@ export function useSeasonLock() {
     return () => clearInterval(id);
   }, []);
 
-  const locked = isNbaPickEditingLocked(now);
-  const msRemaining = msUntilNbaSeasonLock(now);
+  const locked = isPickEditingLocked(sportId, now);
+  const msRemaining = msUntilSeasonLock(sportId, now);
 
   return {
     locked,
-    lockAt: getNbaSeasonLockDate(),
-    lockAtLabel: formatSeasonLockLocalDate(),
+    sportId,
+    lockAt: getSeasonLockDate(sportId),
+    lockAtLabel: formatSeasonLockLocalDate(sportId),
     countdownLabel: formatSeasonLockCountdown(msRemaining),
     msRemaining,
   };

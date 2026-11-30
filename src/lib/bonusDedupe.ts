@@ -1,6 +1,13 @@
 import type { BonusAnswerRow, BonusQuestion } from '../types/bonus';
 
-const KEY_ORDER = ['nba_mvp', 'nba_champion', 'nba_roy'];
+const KEY_ORDER = [
+  'nba_mvp',
+  'nba_champion',
+  'nba_roy',
+  'afl_brownlow',
+  'afl_premier',
+  'afl_rising_star',
+];
 
 function sortKey(a: BonusQuestion, b: BonusQuestion): number {
   const ai = KEY_ORDER.indexOf(a.question_key ?? '');

@@ -26,6 +26,7 @@ import { useOverallConfidenceRank } from '../../hooks/useOverallConfidenceRank';
 import { useOverallRank } from '../../hooks/useOverallRank';
 import { usePredictions } from '../../hooks/usePredictions';
 import { useSeasonLock } from '../../hooks/useSeasonLock';
+import { firstGameStartedMessage } from '../../lib/seasonLock';
 import { TEAMS_RLS_SQL, useTeams } from '../../hooks/useTeams';
 import { isOpenPoolInviteCode } from '../../lib/openPool';
 import type { BonusQuestion } from '../../types/bonus';
@@ -43,7 +44,8 @@ export default function StandingsScreen() {
   const { sport, isLoading: sportLoading } = useSport();
   const { activeLeague, isLoading: leagueLoading, poolError, refreshLeagues } = useLeague();
   const { teams, loading, error, refresh } = useTeams();
-  const { locked: seasonLocked, countdownLabel, lockAtLabel } = useSeasonLock();
+  const { locked: seasonLocked, countdownLabel, lockAtLabel, sportId: lockSportId } =
+    useSeasonLock();
   const {
     picks,
     confidence,
@@ -276,6 +278,7 @@ export default function StandingsScreen() {
             }
             return (
               <BonusPickCard
+                sport={lockSportId}
                 question={item.question}
                 answer={bonusAnswers[item.question.id] ?? ''}
                 teams={teams}
@@ -298,7 +301,7 @@ export default function StandingsScreen() {
               >
                 <Text style={styles.seasonLockBody}>
                   {seasonLocked
-                    ? 'The first NBA games have started. Your O/U and bonus picks can no longer be changed.'
+                    ? firstGameStartedMessage(lockSportId)
                     : `One pick card for all your ${sport ?? 'NBA'} leagues. Each pick locks the O/U line at save time — if the line moves later, you keep your locked number until you change the pick (and accept the new line). Classic and Stakes share picks; set a 1–3 stake per team for Stakes. Edit until the first game (${lockAtLabel}).`}
                 </Text>
               </CollapsiblePanel>

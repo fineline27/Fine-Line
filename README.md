@@ -24,6 +24,10 @@ Set `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` (or legacy `SUPABASE_ANON_KEY`
 |------|-------------|
 | [`00-schema.sql`](supabase/00-schema.sql) | Once — creates all tables (teams, leagues, predictions, etc.) |
 | [`01-seed-30-nba-teams.sql`](supabase/01-seed-30-nba-teams.sql) | When you need all 30 NBA teams + RLS read access |
+| [`AFL-SETUP.md`](supabase/AFL-SETUP.md) | **AFL:** run **3 small SQL files** (easier than one 240-line paste) |
+| [`17a-afl-teams.sql`](supabase/17a-afl-teams.sql) / [`17b`](supabase/17b-afl-season-lock-rls.sql) / [`17c`](supabase/17c-afl-open-pool.sql) | AFL setup steps 1–3 |
+| [`17-afl-setup.sql`](supabase/17-afl-setup.sql) | Same as 17a+17b+17c in one file (optional) |
+| [`update-ou-lines-afl-2026.sql`](supabase/update-ou-lines-afl-2026.sql) | Update **AFL** win-total O/U lines only (keeps records and picks) |
 | [`update-ou-lines-2026-27.sql`](supabase/update-ou-lines-2026-27.sql) | Update **2026–27** win-total O/U lines only (keeps records and picks) |
 | [`update-ou-lines-phi-por-gsw-phx-oct-2026.sql`](supabase/update-ou-lines-phi-por-gsw-phx-oct-2026.sql) | **Line moves:** PHI 49.5→50.5, POR 41.5→42.5, GSW 40.5→35.5, PHX 40.5→39.5 |
 | [`04-league-submit-and-roster.sql`](supabase/04-league-submit-and-roster.sql) | Submit picks, league roster, gated visibility of others’ picks |
@@ -42,11 +46,11 @@ Set `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` (or legacy `SUPABASE_ANON_KEY`
 | [`15-unblock-signup-drop-username-trigger.sql`](supabase/15-unblock-signup-drop-username-trigger.sql) | **Fastest fix** — only removes the blocking auth trigger (2 lines) |
 | [`fix-play-solo-and-leagues.sql`](supabase/fix-play-solo-and-leagues.sql) | Same fixes (included in RUN-THIS file) |
 
-After the season, set `winning_answer` on rows in **`bonus_questions`** (Table Editor) to score bonus points. Use exact team or player names as stored in picks. Refresh the player list with `npm run refresh:nba-players` (ESPN rosters → `src/data/nba-players.json`).
+After the season, set `winning_answer` on rows in **`bonus_questions`** (Table Editor) to score bonus points. Use exact team or player names as stored in picks. Refresh the player list with `npm run refresh:nba-players` (ESPN rosters → `src/data/nba-players.json`) and `npm run refresh:afl-players` (when a roster source is available; AFL also allows typed custom names in the app).
 
 **Do not** mix schema + sample 3-team inserts + delete/insert in one paste from chat. Tables already exist → run **`01-seed-30-nba-teams.sql` only** (copy from the repo file in Cursor).
 
-4. Confirm: **Table Editor** → `teams` → **30 rows**. App: pull to refresh, or `npm run check:teams`.
+4. Confirm: **Table Editor** → `teams` → **30 NBA rows** (and **18 AFL rows** after `17-afl-setup.sql`). App: pull to refresh, or `npm run check:teams`.
 
 5. Run [`supabase/02-auth-rls.sql`](supabase/02-auth-rls.sql) for login, leagues, and saved picks.
 

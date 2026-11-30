@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
-import { canonicalOption, filterOptions } from '../lib/nbaPlayerOptions';
+import { canonicalOption, filterOptions } from '../lib/playerOptionSearch';
 import { colors } from '../theme/colors';
 
 type Props = {
@@ -15,6 +15,8 @@ type Props = {
   /** Max options shown when filtering */
   filteredLimit?: number;
   listMaxHeight?: number;
+  /** When true, typed names not in the list can still be saved (AFL squads). */
+  allowCustomValue?: boolean;
 };
 
 export function InlineOptionList({
@@ -26,6 +28,7 @@ export function InlineOptionList({
   emptyQueryLimit = 24,
   filteredLimit = 40,
   listMaxHeight = 220,
+  allowCustomValue = false,
 }: Props) {
   const [query, setQuery] = useState('');
 
@@ -42,8 +45,21 @@ export function InlineOptionList({
   }, [options, query, value, emptyQueryLimit, filteredLimit]);
 
   function selectOption(next: string) {
-    const canonical = canonicalOption(options, next);
+    const canonical = canonicalOption(options, next, allowCustomValue);
     if (!canonical || disabled) {
+      return;
+    }
+    setQuery('');
+    onChange(canonical);
+  }
+
+  function confirmCustomPick() {
+    const trimmed = query.trim();
+    if (!trimmed || disabled) {
+      return;
+    }
+    const canonical = canonicalOption(options, trimmed, allowCustomValue);
+    if (!canonical) {
       return;
     }
     setQuery('');
@@ -65,10 +81,17 @@ export function InlineOptionList({
         value={query}
         editable={!disabled}
         onChangeText={setQuery}
+        onSubmitEditing={allowCustomValue ? confirmCustomPick : undefined}
+        returnKeyType={allowCustomValue ? 'done' : undefined}
         autoCorrect={false}
         autoCapitalize="words"
         clearButtonMode="while-editing"
       />
+      {allowCustomValue && query.trim() ? (
+        <Pressable onPress={confirmCustomPick} style={styles.customPickRow}>
+          <Text style={styles.customPickText}>Use “{query.trim()}”</Text>
+        </Pressable>
+      ) : null}
       <ScrollView
         style={[styles.list, { maxHeight: listMaxHeight }]}
         nestedScrollEnabled
@@ -181,5 +204,18 @@ const styles = StyleSheet.create({
     color: colors.textMuted,
     fontSize: 11,
     lineHeight: 16,
+  },
+  customPickRow: {
+    paddingVertical: 10,
+    paddingHorizontal: 12,
+    borderRadius: 10,
+    backgroundColor: colors.pickInactive,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  customPickText: {
+    color: colors.accent,
+    fontSize: 14,
+    fontWeight: '700',
   },
 });
