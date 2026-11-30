@@ -80,7 +80,9 @@ export default function SignUpScreen() {
     <SafeAreaView style={styles.safe}>
       <View style={styles.card}>
         <Text style={styles.title}>Create account</Text>
-        <Text style={styles.hint}>Username is shown on leaderboards (not your email).</Text>
+        <Text style={styles.hint}>
+          Username is shown on leaderboards (not your email). After sign-in, choose AFL or NBA on Home.
+        </Text>
         <TextInput
           style={styles.input}
           placeholder="Username"

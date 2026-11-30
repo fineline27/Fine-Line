@@ -3,7 +3,11 @@ import { Platform, StyleSheet, Text, View } from 'react-native';
 import { colors } from '../theme/colors';
 
 const FEATURES = [
-  { kicker: 'Pick', title: 'Win totals O/U', detail: 'AFL is open for new picks · NBA standings live' },
+  {
+    kicker: 'Pick',
+    title: 'Win totals O/U',
+    detail: 'AFL & NBA seasons — one pool per sport, same Fine Line rules',
+  },
   { kicker: 'Play', title: 'Leagues with mates', detail: 'Submit picks, then see the board' },
   { kicker: 'Win', title: 'Live standings', detail: 'Rank shifts as the season rolls' },
 ] as const;
