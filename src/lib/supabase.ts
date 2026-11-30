@@ -45,6 +45,18 @@ export function isSupabaseConfigured(): boolean {
 const TEAM_COLUMNS =
   'id, sport, name, abbreviation, primary_color, secondary_color, total_season_games, ou_line, current_wins, current_losses';
 
+const EXPECTED_TEAM_COUNT: Record<string, number> = {
+  NBA: 30,
+  AFL: 18,
+};
+
+function teamsSetupSqlHint(sport: string): string {
+  if (sport === 'AFL') {
+    return 'supabase/17a-afl-teams.sql (see AFL-SETUP.md)';
+  }
+  return 'supabase/add-missing-nba-teams.sql';
+}
+
 export async function fetchTeams(sport = 'NBA'): Promise<Team[]> {
   const supabase = getSupabaseClient();
   const projectRef = getSupabaseProjectRef() ?? 'unknown';
@@ -86,9 +98,14 @@ export async function fetchTeams(sport = 'NBA'): Promise<Team[]> {
     );
   }
 
-  if (allTeams.length > 0 && allTeams.length < 30) {
+  const expectedCount = EXPECTED_TEAM_COUNT[sport];
+  if (
+    expectedCount != null &&
+    allTeams.length > 0 &&
+    allTeams.length < expectedCount
+  ) {
     throw new Error(
-      `Project ${projectRef}: only ${allTeams.length} teams returned (expected 30). In Supabase SQL Editor run supabase/add-missing-nba-teams.sql, then refresh.`,
+      `Project ${projectRef}: only ${allTeams.length} ${sport} teams returned (expected ${expectedCount}). In Supabase SQL Editor run ${teamsSetupSqlHint(sport)}, then refresh.`,
     );
   }
 
