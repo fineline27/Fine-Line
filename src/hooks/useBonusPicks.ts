@@ -26,14 +26,21 @@ export function useBonusPicks(picksLocked: boolean) {
   const [error, setError] = useState<string | null>(null);
   const [setupRequired, setSetupRequired] = useState(false);
 
+  const leagueMatchesSport =
+    Boolean(sport) &&
+    Boolean(activeLeague) &&
+    (activeLeague?.sport ?? 'NBA') === sport;
+
   const refresh = useCallback(async () => {
-    if (!leagueId) {
+    if (!leagueId || !sport || !leagueMatchesSport) {
       setQuestions([]);
       setAnswers({});
       setLoading(false);
       return;
     }
 
+    setQuestions([]);
+    setAnswers({});
     setLoading(true);
     setError(null);
     setSetupRequired(false);
@@ -64,7 +71,7 @@ export function useBonusPicks(picksLocked: boolean) {
     } finally {
       setLoading(false);
     }
-  }, [leagueId]);
+  }, [leagueId, sport, leagueMatchesSport, sportId]);
 
   useEffect(() => {
     void refresh();

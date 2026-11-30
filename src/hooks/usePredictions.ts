@@ -18,6 +18,7 @@ import {
   updateConfidenceForSport,
   upsertPredictionForSport,
 } from '../lib/sportPicks';
+import { useAsyncGeneration } from '../lib/useAsyncGeneration';
 import type { ConfidencePoints } from '../types/confidence';
 import type { PickSide, Team } from '../types/team';
 
@@ -39,6 +40,7 @@ export type TogglePickResult =
 export function usePredictions(picksLocked: boolean, teams: Team[] = []) {
   const { sport } = useSport();
   const sportId = (sport ?? 'NBA') as SportId;
+  const { nextGeneration, isStale } = useAsyncGeneration(sport);
   const [picks, setPicks] = useState<Record<string, PickSide>>({});
   const [confidence, setConfidence] = useState<Record<string, ConfidencePoints>>({});
   const [lockedOuLines, setLockedOuLines] = useState<Record<string, number>>({});
@@ -67,15 +69,26 @@ export function usePredictions(picksLocked: boolean, teams: Team[] = []) {
       return;
     }
 
+    const generation = nextGeneration();
+    setPicks({});
+    setConfidence({});
+    setLockedOuLines({});
+    setIgnoredMarketLines({});
     setLoading(true);
     setError(null);
     try {
       const data = await fetchPredictionsForSport(sportId);
+      if (isStale(generation)) {
+        return;
+      }
       const mergedLocks = await mergeLockedOuLinesFromDevice(
         sportId,
         data.lockedOuLines,
         Object.keys(data.picks),
       );
+      if (isStale(generation)) {
+        return;
+      }
       setPicks(data.picks);
       setConfidence(data.confidence);
       setLockedOuLines(mergedLocks);
@@ -88,15 +101,20 @@ export function usePredictions(picksLocked: boolean, teams: Team[] = []) {
         mergedLocks,
       ).catch(() => undefined);
     } catch (err) {
+      if (isStale(generation)) {
+        return;
+      }
       setError(err instanceof Error ? err.message : 'Failed to load picks');
       setPicks({});
       setConfidence({});
       setLockedOuLines({});
       setIgnoredMarketLines({});
     } finally {
-      setLoading(false);
+      if (!isStale(generation)) {
+        setLoading(false);
+      }
     }
-  }, [sport, sportId]);
+  }, [sport, sportId, nextGeneration, isStale]);
 
   useEffect(() => {
     void refresh();

@@ -22,6 +22,7 @@ import {
   type OverallLeaderboardMode,
 } from '../hooks/useOverallLeaderboard';
 import { useTeams } from '../hooks/useTeams';
+import { teamsBelongToSport, teamsForSport } from '../lib/teamsForSport';
 import {
   buildPlayerBonusPicks,
   buildPlayerOuPicks,
@@ -40,6 +41,8 @@ export default function OverallLeaderboardScreen() {
   const { session, isLoading: authLoading } = useAuth();
   const { sport, isLoading: sportLoading } = useSport();
   const { teams, loading: teamsLoading, refresh: refreshTeams } = useTeams();
+  const displayTeams = useMemo(() => teamsForSport(teams, sport), [teams, sport]);
+  const teamsStale = Boolean(sport && teams.length > 0 && !teamsBelongToSport(teams, sport));
   const params = useLocalSearchParams<{ mode?: string }>();
   const initialMode = useMemo(() => parseMode(params.mode), [params.mode]);
   const [mode, setMode] = useState<OverallLeaderboardMode>(initialMode);
@@ -56,7 +59,7 @@ export default function OverallLeaderboardScreen() {
     loading,
     error,
     refresh,
-  } = useOverallLeaderboard(teams);
+  } = useOverallLeaderboard(displayTeams);
   const [expandedUserId, setExpandedUserId] = useState<string | null>(null);
 
   const leaderboard = mode === 'stakes' ? stakesLeaderboard : classicLeaderboard;
@@ -70,7 +73,7 @@ export default function OverallLeaderboardScreen() {
     return <Redirect href="/home" />;
   }
 
-  const busy = teamsLoading || loading;
+  const busy = teamsLoading || loading || teamsStale;
 
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}>
@@ -143,7 +146,7 @@ export default function OverallLeaderboardScreen() {
               onToggle={() =>
                 setExpandedUserId((id) => (id === item.userId ? null : item.userId))
               }
-              ouPicks={buildPlayerOuPicks(item.userId, teams, predictions, isStakes)}
+              ouPicks={buildPlayerOuPicks(item.userId, displayTeams, predictions, isStakes)}
               bonusPicks={buildPlayerBonusPicks(item.userId, bonusQuestions, bonusAnswers)}
               showBonus={showBonus && !isStakes}
               canExpand={item.picksSubmitted}
