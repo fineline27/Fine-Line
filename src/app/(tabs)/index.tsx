@@ -11,6 +11,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { AflLineGuidePanel } from '../../components/AflLineGuidePanel';
 import { BonusPickCard } from '../../components/BonusPickCard';
 import { CollapsiblePanel } from '../../components/CollapsiblePanel';
 import { LeagueHeader } from '../../components/LeagueHeader';
@@ -298,6 +299,9 @@ export default function StandingsScreen() {
           ListHeaderComponent={
             <>
               <OverallFormatsGuide compact defaultExpanded={false} />
+              {sport === 'AFL' && !seasonLocked ? (
+                <AflLineGuidePanel lockAtLabel={lockAtLabel} />
+              ) : null}
               <CollapsiblePanel
                 title={seasonLocked ? 'Picks locked for the season' : countdownLabel}
                 hintCollapsed="Tap for how pick locking works"
