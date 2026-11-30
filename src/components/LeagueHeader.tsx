@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { AppTopMenu } from './AppTopMenu';
+import { SportSwitcher } from './SportSwitcher';
 import { formatColors } from '../content/overallFormats';
 import { colors } from '../theme/colors';
 
@@ -68,6 +69,7 @@ export function LeagueHeader({
           <Text style={styles.tagline}>
             {sport ? `${sport} season O/U` : 'Season O/U standings'}
           </Text>
+          <SportSwitcher navigateToPicks />
 
           <View style={styles.statsStrip}>
             <Pressable

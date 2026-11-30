@@ -112,7 +112,7 @@ export function SportHomeScreen() {
               {sportHomeDescription(option)}
             </Text>
             {picksOpen && !isCurrent ? (
-              <Text style={styles.newUserHint}>Recommended for new players</Text>
+              <Text style={styles.newUserHint}>Picks open — new and returning players welcome</Text>
             ) : null}
           </Pressable>
         );
