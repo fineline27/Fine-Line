@@ -3,6 +3,8 @@ import { useCallback, useEffect, useState } from 'react';
 import { useSport } from '../contexts/SportContext';
 import { getErrorMessage } from '../lib/errors';
 import { fetchTeams, isSupabaseConfigured } from '../lib/supabase';
+import { teamsBelongToSport } from '../lib/teamsForSport';
+import { useAsyncGeneration } from '../lib/useAsyncGeneration';
 import type { Team } from '../types/team';
 
 /** Run in Supabase SQL Editor when the app cannot read teams. */
@@ -31,8 +33,16 @@ export function useTeams(): TeamsState {
   const [teams, setTeams] = useState<Team[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const { nextGeneration, isStale } = useAsyncGeneration(sport);
 
   const refresh = useCallback(async () => {
+    if (!sport) {
+      setTeams([]);
+      setError(null);
+      setLoading(false);
+      return;
+    }
+
     if (!isSupabaseConfigured()) {
       setTeams([]);
       setError(
@@ -42,12 +52,23 @@ export function useTeams(): TeamsState {
       return;
     }
 
+    const generation = nextGeneration();
+    setTeams([]);
     setLoading(true);
     setError(null);
     try {
-      const data = await fetchTeams(sport ?? 'NBA');
+      const data = await fetchTeams(sport);
+      if (isStale(generation)) {
+        return;
+      }
+      if (!teamsBelongToSport(data, sport)) {
+        throw new Error(`Loaded teams did not match ${sport}. Try again.`);
+      }
       setTeams(data);
     } catch (err) {
+      if (isStale(generation)) {
+        return;
+      }
       let message = getErrorMessage(err, 'Failed to load teams');
       if (message.toLowerCase().includes('no api key')) {
         message =
@@ -59,9 +80,11 @@ export function useTeams(): TeamsState {
       setError(message);
       setTeams([]);
     } finally {
-      setLoading(false);
+      if (!isStale(generation)) {
+        setLoading(false);
+      }
     }
-  }, [sport]);
+  }, [sport, nextGeneration, isStale]);
 
   useEffect(() => {
     void refresh();

@@ -30,6 +30,7 @@ import { firstGameStartedMessage } from '../../lib/seasonLock';
 import { TEAMS_RLS_SQL, useTeams } from '../../hooks/useTeams';
 import { isOpenPoolInviteCode } from '../../lib/openPool';
 import { bonusSetupSqlHint } from '../../lib/bonusSchema';
+import { teamsBelongToSport, teamsForSport } from '../../lib/teamsForSport';
 import type { BonusQuestion } from '../../types/bonus';
 import type { Team } from '../../types/team';
 import { colors } from '../../theme/colors';
@@ -45,6 +46,8 @@ export default function StandingsScreen() {
   const { sport, isLoading: sportLoading } = useSport();
   const { activeLeague, isLoading: leagueLoading, poolError, refreshLeagues } = useLeague();
   const { teams, loading, error, refresh } = useTeams();
+  const displayTeams = useMemo(() => teamsForSport(teams, sport), [teams, sport]);
+  const teamsStale = Boolean(sport && teams.length > 0 && !teamsBelongToSport(teams, sport));
   const { locked: seasonLocked, countdownLabel, lockAtLabel, sportId: lockSportId } =
     useSeasonLock();
   const {
@@ -60,13 +63,13 @@ export default function StandingsScreen() {
     savingTeamId,
     error: picksError,
     refresh: refreshPicks,
-  } = usePredictions(seasonLocked, teams);
-  const teamIds = useMemo(() => new Set(teams.map((t) => t.id)), [teams]);
+  } = usePredictions(seasonLocked, displayTeams);
+  const teamIds = useMemo(() => new Set(displayTeams.map((t) => t.id)), [displayTeams]);
   const pickCount = useMemo(
     () => Object.keys(picks).filter((teamId) => teamIds.has(teamId)).length,
     [picks, teamIds],
   );
-  const requiredPicks = teams.length;
+  const requiredPicks = displayTeams.length;
   const {
     picksSubmitted,
     submitting,
@@ -85,9 +88,9 @@ export default function StandingsScreen() {
     refresh: refreshBonus,
     setAnswer: setBonusAnswer,
   } = useBonusPicks(seasonLocked);
-  const overallRank = useOverallRank(teams);
-  const overallConfidenceRank = useOverallConfidenceRank(teams);
-  const leagueRank = useLeagueRank(teams, picksSubmitted);
+  const overallRank = useOverallRank(displayTeams);
+  const overallConfidenceRank = useOverallConfidenceRank(displayTeams);
+  const leagueRank = useLeagueRank(displayTeams, picksSubmitted);
   const myScore = leagueRank.myScore;
   const clinched = leagueRank.clinched;
   const canSubmit =
@@ -96,15 +99,15 @@ export default function StandingsScreen() {
     requiredPicks > 0 &&
     pickCount >= requiredPicks &&
     bonusAllAnswered;
-  const lockedOffBoardCount = teams.filter((t) => isLineChangeOfferVisible(t.id)).length;
-  const showListLoader = loading || picksLoading || leagueLoading;
+  const lockedOffBoardCount = displayTeams.filter((t) => isLineChangeOfferVisible(t.id)).length;
+  const showListLoader = loading || picksLoading || leagueLoading || teamsStale;
   const pickRows = useMemo((): PicksListRow[] => {
-    const rows: PicksListRow[] = teams.map((team) => ({
+    const rows: PicksListRow[] = displayTeams.map((team) => ({
       key: team.id,
       type: 'team',
       team,
     }));
-    if (bonusLoading && teams.length > 0) {
+    if (bonusLoading && displayTeams.length > 0) {
       rows.push({ key: 'bonus-loading', type: 'bonus-loading' });
       return rows;
     }
@@ -115,7 +118,7 @@ export default function StandingsScreen() {
       }
     }
     return rows;
-  }, [teams, bonusQuestions, bonusLoading]);
+  }, [displayTeams, bonusQuestions, bonusLoading]);
   if (!authLoading && !session) {
     return <Redirect href="/login" />;
   }
@@ -173,7 +176,7 @@ export default function StandingsScreen() {
         myScore={myScore}
         clinched={clinched}
         pickCount={pickCount}
-        teamCount={teams.length}
+        teamCount={displayTeams.length}
         picksSubmitted={picksSubmitted}
         bonusScore={leagueRank.bonusScore}
         overallBonusScore={overallRank.bonusScore}
@@ -226,7 +229,7 @@ export default function StandingsScreen() {
             <Text style={styles.retryText}>Try again</Text>
           </Pressable>
         </View>
-      ) : teams.length === 0 ? (
+      ) : displayTeams.length === 0 ? (
         <View style={styles.centered}>
           <Text style={styles.emptyTitle}>No teams yet</Text>
           <Text style={styles.emptyBody}>
@@ -282,7 +285,7 @@ export default function StandingsScreen() {
                 sport={lockSportId}
                 question={item.question}
                 answer={bonusAnswers[item.question.id] ?? ''}
-                teams={teams}
+                teams={displayTeams}
                 locked={seasonLocked}
                 saving={bonusSavingId === item.question.id}
                 onChangeAnswer={(value) => void setBonusAnswer(item.question.id, value)}
@@ -386,9 +389,9 @@ export default function StandingsScreen() {
                   </View>
                 )}
               </View>
-              {teams.length > 0 ? (
+              {displayTeams.length > 0 ? (
                 <Text style={styles.footerHint}>
-                  End of list · {teams.length} teams · pull to refresh season records & scores
+                  End of list · {displayTeams.length} teams · pull to refresh season records & scores
                 </Text>
               ) : null}
             </>

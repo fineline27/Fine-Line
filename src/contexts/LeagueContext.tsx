@@ -11,7 +11,11 @@ import { ensureAllOpenPoolMemberships, OPEN_POOL_INVITE } from '../lib/openPool'
 import type { SportId } from './SportContext';
 import type { League } from '../types/league';
 
-const ACTIVE_LEAGUE_KEY = '@fine_line/active_league_id';
+const LEGACY_ACTIVE_LEAGUE_KEY = '@fine_line/active_league_id';
+
+function activeLeagueStorageKey(sport: SportId): string {
+  return `@fine_line/active_league_id/${sport}`;
+}
 
 type LeagueContextValue = {
   leagues: League[];
@@ -41,6 +45,16 @@ export function LeagueProvider({ children }: { children: React.ReactNode }) {
       return;
     }
 
+    if (!sport) {
+      setLeagues([]);
+      setActiveLeagueIdState(null);
+      setPoolError(null);
+      setIsLoading(false);
+      return;
+    }
+
+    setLeagues([]);
+    setActiveLeagueIdState(null);
     setIsLoading(true);
     setPoolError(null);
     try {
@@ -52,19 +66,25 @@ export function LeagueProvider({ children }: { children: React.ReactNode }) {
       }
 
       const list = await fetchMyLeagues();
-      const forSport = sport ? list.filter((l) => (l.sport ?? 'NBA') === sport) : list;
+      const forSport = list.filter((l) => (l.sport ?? 'NBA') === sport);
       setLeagues(forSport);
 
-      const openPool = sport
-        ? forSport.find((l) => l.invite_code === OPEN_POOL_INVITE[sport as SportId])
-        : undefined;
+      const openPool = forSport.find((l) => l.invite_code === OPEN_POOL_INVITE[sport]);
 
-      const stored = await AsyncStorage.getItem(ACTIVE_LEAGUE_KEY);
+      const sportKey = activeLeagueStorageKey(sport);
+      let stored = await AsyncStorage.getItem(sportKey);
+      if (!stored) {
+        const legacy = await AsyncStorage.getItem(LEGACY_ACTIVE_LEAGUE_KEY);
+        if (legacy && forSport.some((l) => l.id === legacy)) {
+          stored = legacy;
+          await AsyncStorage.setItem(sportKey, legacy);
+        }
+      }
       const storedValid = stored && forSport.some((l) => l.id === stored);
       const nextId = storedValid ? stored : openPool?.id ?? forSport[0]?.id ?? null;
       setActiveLeagueIdState(nextId);
       if (nextId && nextId !== stored) {
-        await AsyncStorage.setItem(ACTIVE_LEAGUE_KEY, nextId);
+        await AsyncStorage.setItem(sportKey, nextId);
       }
     } catch (err) {
       const message = getErrorMessage(err, 'Could not load your leagues');
@@ -78,15 +98,26 @@ export function LeagueProvider({ children }: { children: React.ReactNode }) {
     void refreshLeagues();
   }, [refreshLeagues]);
 
-  const setActiveLeagueId = useCallback(async (leagueId: string) => {
-    setActiveLeagueIdState(leagueId);
-    await AsyncStorage.setItem(ACTIVE_LEAGUE_KEY, leagueId);
-  }, []);
-
-  const activeLeague = useMemo(
-    () => leagues.find((l) => l.id === activeLeagueId) ?? null,
-    [leagues, activeLeagueId],
+  const setActiveLeagueId = useCallback(
+    async (leagueId: string) => {
+      setActiveLeagueIdState(leagueId);
+      if (sport) {
+        await AsyncStorage.setItem(activeLeagueStorageKey(sport), leagueId);
+      }
+    },
+    [sport],
   );
+
+  const activeLeague = useMemo(() => {
+    const league = leagues.find((l) => l.id === activeLeagueId) ?? null;
+    if (!league || !sport) {
+      return null;
+    }
+    if ((league.sport ?? 'NBA') !== sport) {
+      return null;
+    }
+    return league;
+  }, [leagues, activeLeagueId, sport]);
 
   const value = useMemo(
     () => ({

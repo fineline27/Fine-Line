@@ -1,5 +1,5 @@
 import { Redirect, router } from 'expo-router';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import {
   ActivityIndicator,
   FlatList,
@@ -33,6 +33,7 @@ import { TeamRecordStrip } from '../../components/TeamRecordStrip';
 import { canDeleteLeague } from '../../lib/leagues';
 import { effectiveLockedOuLine, marketLineDiffersFromPickLock } from '../../lib/ouLine';
 import { isOpenPoolInviteCode } from '../../lib/openPool';
+import { teamsBelongToSport, teamsForSport } from '../../lib/teamsForSport';
 import { colors } from '../../theme/colors';
 
 type Segment = 'leaderboard' | 'picks' | 'bonus';
@@ -43,9 +44,11 @@ export default function LeagueBoardScreen() {
   const { activeLeague, isLoading: leagueLoading, refreshLeagues } = useLeague();
   const [deleteBusy, setDeleteBusy] = useState(false);
   const { teams, loading: teamsLoading, refresh: refreshTeams } = useTeams();
+  const displayTeams = useMemo(() => teamsForSport(teams, sport), [teams, sport]);
+  const teamsStale = Boolean(sport && teams.length > 0 && !teamsBelongToSport(teams, sport));
   const { locked: seasonLocked } = useSeasonLock();
   const { picksSubmitted, loading: membershipLoading, refresh: refreshMembership } =
-    useLeagueMembership(0, teams.length);
+    useLeagueMembership(0, displayTeams.length);
   const {
     leaderboard,
     predictions,
@@ -57,7 +60,7 @@ export default function LeagueBoardScreen() {
     loading,
     error,
     refresh,
-  } = useLeagueBoard(teams, picksSubmitted);
+  } = useLeagueBoard(displayTeams, picksSubmitted);
   const [segment, setSegment] = useState<Segment>('leaderboard');
   const [expandedUserId, setExpandedUserId] = useState<string | null>(null);
   const showBonus = bonusQuestions.length > 0;
@@ -78,7 +81,7 @@ export default function LeagueBoardScreen() {
   }
 
 
-  const busy = teamsLoading || membershipLoading || loading;
+  const busy = teamsLoading || membershipLoading || loading || teamsStale;
 
   async function onRefresh() {
     await Promise.all([refreshTeams(), refreshMembership(), refresh()]);
@@ -185,7 +188,7 @@ export default function LeagueBoardScreen() {
                   onToggle={() =>
                     setExpandedUserId((id) => (id === item.userId ? null : item.userId))
                   }
-                  ouPicks={buildPlayerOuPicks(item.userId, teams, predictions)}
+                  ouPicks={buildPlayerOuPicks(item.userId, displayTeams, predictions)}
                   bonusPicks={buildPlayerBonusPicks(item.userId, bonusQuestions, bonusAnswers)}
                   showBonus={showBonus}
                   canExpand={item.picksSubmitted}
