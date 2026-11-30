@@ -76,7 +76,9 @@ export default function LoginScreen() {
 
           <View style={styles.formBlock}>
             <Text style={styles.formTitle}>Sign in</Text>
-            <Text style={styles.formHint}>Free to play · AFL picks open · NBA season in progress</Text>
+            <Text style={styles.formHint}>
+              Free to play · AFL & NBA win-total O/U · choose your sport on Home after sign-in
+            </Text>
 
             <TextInput
               style={styles.input}
