@@ -29,6 +29,7 @@ import { useSeasonLock } from '../../hooks/useSeasonLock';
 import { firstGameStartedMessage } from '../../lib/seasonLock';
 import { TEAMS_RLS_SQL, useTeams } from '../../hooks/useTeams';
 import { isOpenPoolInviteCode } from '../../lib/openPool';
+import { bonusSetupSqlHint } from '../../lib/bonusSchema';
 import type { BonusQuestion } from '../../types/bonus';
 import type { Team } from '../../types/team';
 import { colors } from '../../theme/colors';
@@ -329,8 +330,10 @@ export default function StandingsScreen() {
                   <Text style={styles.bonusMissingText}>
                     {bonusSetupRequired
                       ? bonusError ??
-                        'Bonus tiebreakers need a one-time Supabase setup. Run supabase/05-bonus-questions.sql then supabase/06-mandatory-bonus-questions.sql in the SQL Editor, then pull to refresh. You can still pick O/U and submit without bonus until then.'
-                      : 'Bonus questions are missing for this league. Run supabase/06-mandatory-bonus-questions.sql in the Supabase SQL Editor, then refresh.'}
+                        `${bonusSetupSqlHint(sport)} You can still pick O/U before bonuses are complete where the app allows it.`
+                      : sport === 'AFL'
+                        ? 'Bonus questions are missing for this AFL league. Run supabase/17c-afl-open-pool.sql in the SQL Editor, then refresh.'
+                        : 'Bonus questions are missing for this league. Run supabase/06-mandatory-bonus-questions.sql in the SQL Editor, then refresh.'}
                   </Text>
                 </View>
               ) : null}

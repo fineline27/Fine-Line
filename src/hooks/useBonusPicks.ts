@@ -10,7 +10,7 @@ import {
   upsertBonusAnswerForSport,
 } from '../lib/bonusQuestions';
 import { dedupeBonusQuestions, mapAnswersToDedupedQuestions } from '../lib/bonusDedupe';
-import { BONUS_SETUP_SQL_HINT, isBonusSetupError } from '../lib/bonusSchema';
+import { bonusSetupSqlHint, isBonusSetupError } from '../lib/bonusSchema';
 import type { BonusQuestion } from '../types/bonus';
 
 export function useBonusPicks(picksLocked: boolean) {
@@ -55,7 +55,7 @@ export function useBonusPicks(picksLocked: boolean) {
       const message = err instanceof Error ? err.message : 'Failed to load bonus questions';
       if (isBonusSetupError(message)) {
         setSetupRequired(true);
-        setError(BONUS_SETUP_SQL_HINT);
+        setError(bonusSetupSqlHint(sportId));
       } else {
         setError(message);
       }
