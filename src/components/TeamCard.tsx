@@ -13,7 +13,6 @@ import type { ConfidencePoints } from '../types/confidence';
 import type { TogglePickResult } from '../hooks/usePredictions';
 import { ConfidenceSelector } from './ConfidenceSelector';
 import { PickLineChangeModal } from './PickLineChangeModal';
-import { PreseasonPickBadge } from './PreseasonPickBadge';
 import { PickStatusBadge } from './PickStatusBadge';
 import { PickToggle } from './PickToggle';
 import { StatusBadge } from './StatusBadge';
@@ -106,13 +105,9 @@ export function TeamCard({
               </Text>
               <Text style={styles.seasonLockedStake}>{stakeLabel}</Text>
             </View>
-            {pick ? (
+            {pickEval && trackingActive ? (
               <View style={styles.seasonLockedStatusRow}>
-                {trackingActive && pickEval ? (
-                  <PickStatusBadge evaluation={pickEval} style={styles.seasonLockedStatusBadge} />
-                ) : (
-                  <PreseasonPickBadge style={styles.seasonLockedStatusBadge} />
-                )}
+                <PickStatusBadge evaluation={pickEval} style={styles.seasonLockedStatusBadge} />
               </View>
             ) : null}
           </View>
@@ -265,11 +260,10 @@ export function TeamCard({
         </Pressable>
       ) : null}
 
-      {status || pick ? (
+      {trackingActive && (status || pickEval) ? (
         <View style={styles.badgeRow}>
           {status ? <StatusBadge status={status} /> : null}
-          {pick && trackingActive && pickEval ? <PickStatusBadge evaluation={pickEval} /> : null}
-          {pick && !trackingActive ? <PreseasonPickBadge /> : null}
+          {pickEval ? <PickStatusBadge evaluation={pickEval} /> : null}
         </View>
       ) : null}
 
