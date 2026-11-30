@@ -6,18 +6,20 @@ import { colors } from '../theme/colors';
 
 type Props = {
   lockAtLabel: string;
+  countdownLabel: string;
 };
 
-export function AflLineGuidePanel({ lockAtLabel }: Props) {
+export function AflLineGuidePanel({ lockAtLabel, countdownLabel }: Props) {
   return (
     <CollapsiblePanel
       title={AFL_LINE_GUIDE.title}
-      hintCollapsed={AFL_LINE_GUIDE.hintCollapsed}
+      hintCollapsed={`${countdownLabel} · ${AFL_LINE_GUIDE.hintCollapsed}`}
       hintExpanded={AFL_LINE_GUIDE.hintExpanded}
       defaultExpanded
       wrapStyle={styles.wrap}
       toggleStyle={styles.toggle}
     >
+      <Text style={styles.countdown}>{countdownLabel}</Text>
       {AFL_LINE_GUIDE.bullets.map((line) => (
         <Text key={line} style={styles.bullet}>
           · {line}
@@ -42,6 +44,12 @@ const styles = StyleSheet.create({
   toggle: {
     paddingVertical: 12,
     paddingHorizontal: 14,
+  },
+  countdown: {
+    color: colors.accent,
+    fontSize: 14,
+    fontWeight: '700',
+    marginBottom: 10,
   },
   bullet: {
     color: colors.textSecondary,

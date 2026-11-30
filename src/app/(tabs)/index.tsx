@@ -300,22 +300,23 @@ export default function StandingsScreen() {
             <>
               <OverallFormatsGuide compact defaultExpanded={false} />
               {sport === 'AFL' && !seasonLocked ? (
-                <AflLineGuidePanel lockAtLabel={lockAtLabel} />
-              ) : null}
-              <CollapsiblePanel
-                title={seasonLocked ? 'Picks locked for the season' : countdownLabel}
-                hintCollapsed="Tap for how pick locking works"
-                hintExpanded="Tap to hide"
-                defaultExpanded={false}
-                wrapStyle={styles.seasonLockBanner}
-                toggleStyle={styles.seasonLockToggle}
-              >
-                <Text style={styles.seasonLockBody}>
-                  {seasonLocked
-                    ? firstGameStartedMessage(lockSportId)
-                    : `One pick card for all your ${sport ?? 'NBA'} leagues. Each pick locks the O/U line at save time — if the line moves later, you keep your locked number until you change the pick (and accept the new line). Classic and Stakes share picks; set a 1–3 stake per team for Stakes. Edit until the first game (${lockAtLabel}).`}
-                </Text>
-              </CollapsiblePanel>
+                <AflLineGuidePanel lockAtLabel={lockAtLabel} countdownLabel={countdownLabel} />
+              ) : (
+                <CollapsiblePanel
+                  title={seasonLocked ? 'Picks locked for the season' : countdownLabel}
+                  hintCollapsed="Tap for how pick locking works"
+                  hintExpanded="Tap to hide"
+                  defaultExpanded={false}
+                  wrapStyle={styles.seasonLockBanner}
+                  toggleStyle={styles.seasonLockToggle}
+                >
+                  <Text style={styles.seasonLockBody}>
+                    {seasonLocked
+                      ? firstGameStartedMessage(lockSportId)
+                      : `One pick card for all your ${sport ?? 'NBA'} leagues. Each pick locks the O/U line at save time — if the line moves later, you keep your locked number until you change the pick (and accept the new line). Classic and Stakes share picks; set a 1–3 stake per team for Stakes. Edit until the first game (${lockAtLabel}).`}
+                  </Text>
+                </CollapsiblePanel>
+              )}
               {!seasonLocked && lockedOffBoardCount > 0 ? (
                 <CollapsiblePanel
                   title={`${lockedOffBoardCount} pick${lockedOffBoardCount === 1 ? '' : 's'} with a locked line off the board`}
