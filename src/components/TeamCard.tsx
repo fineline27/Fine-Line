@@ -4,7 +4,9 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { formatOuLine } from '../lib/formatOuLine';
 import { effectiveLockedOuLine, marketLineDiffersFromPickLock } from '../lib/ouLine';
 import { evaluatePick } from '../lib/pickScoring';
-import { getTeamStatus, seasonResultsStarted } from '../lib/teamStatus';
+import { useSport } from '../contexts/SportContext';
+import type { SportId } from '../contexts/SportContext';
+import { getTeamStatus, shouldShowPickTracking } from '../lib/teamStatus';
 import type { PickSide, Team } from '../types/team';
 import { colors } from '../theme/colors';
 import type { ConfidencePoints } from '../types/confidence';
@@ -55,8 +57,10 @@ export function TeamCard({
     marketLine: number;
   } | null>(null);
 
-  const trackingActive = seasonResultsStarted(team);
-  const status = getTeamStatus(team);
+  const { sport } = useSport();
+  const sportId = (sport ?? 'NBA') as SportId;
+  const trackingActive = shouldShowPickTracking(team, sportId);
+  const status = trackingActive ? getTeamStatus(team) : null;
   const pickEval = pick ? evaluatePick(team, pick, lockedOuLine) : null;
   const lineMoved = pick != null && marketLineDiffersFromPickLock(lockedOuLine, team, true);
   const gradedLine = pick != null ? effectiveLockedOuLine(lockedOuLine, team) : team.ou_line;
@@ -90,7 +94,11 @@ export function TeamCard({
               <Text
                 style={[
                   styles.seasonLockedSide,
-                  pick === 'over' ? styles.seasonLockedOver : styles.seasonLockedUnder,
+                  trackingActive
+                    ? pick === 'over'
+                      ? styles.seasonLockedOver
+                      : styles.seasonLockedUnder
+                    : styles.seasonLockedNeutral,
                 ]}
               >
                 {pick === 'over' ? 'OVER' : 'UNDER'}
@@ -554,6 +562,9 @@ const styles = StyleSheet.create({
   },
   seasonLockedUnder: {
     color: '#f87171',
+  },
+  seasonLockedNeutral: {
+    color: colors.textPrimary,
   },
   seasonLockedStake: {
     color: colors.textSecondary,

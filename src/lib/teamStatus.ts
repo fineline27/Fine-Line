@@ -1,3 +1,5 @@
+import type { SportId } from '../contexts/SportContext';
+import { isPickEditingLocked } from './seasonLock';
 import type { Team, TeamStatus } from '../types/team';
 
 export function seasonGamesPlayed(team: Team): number {
@@ -6,6 +8,14 @@ export function seasonGamesPlayed(team: Team): number {
 
 export function seasonResultsStarted(team: Team): boolean {
   return seasonGamesPlayed(team) > 0;
+}
+
+/** Win-pace / on-track UI only after the sport's season is live (picks locked + results). */
+export function shouldShowPickTracking(team: Team, sport: SportId): boolean {
+  if (!isPickEditingLocked(sport)) {
+    return false;
+  }
+  return seasonResultsStarted(team);
 }
 
 export function calculateWinPace(team: Team): number {
