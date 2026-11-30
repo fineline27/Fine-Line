@@ -8,16 +8,6 @@ export function isSportPicksOpen(sport: SportId): boolean {
   return !isPickEditingLocked(sport);
 }
 
-/** First sport with open picks; falls back to AFL then NBA. */
-export function defaultSportForNewPlayer(): SportId {
-  for (const id of NEW_USER_SPORT_PRIORITY) {
-    if (isSportPicksOpen(id)) {
-      return id;
-    }
-  }
-  return 'AFL';
-}
-
 export function sortSportsForHome<T extends { id: SportId; available: boolean }>(options: T[]): T[] {
   return [...options].sort((a, b) => {
     if (a.available !== b.available) {
