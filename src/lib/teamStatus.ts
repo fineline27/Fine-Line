@@ -18,6 +18,14 @@ export function shouldShowPickTracking(team: Team, sport: SportId): boolean {
   return seasonResultsStarted(team);
 }
 
+/** Classic/Stakes leaderboard points only after the season has live results. */
+export function shouldAwardPickPoints(sport: SportId, teams: Team[]): boolean {
+  if (!isPickEditingLocked(sport)) {
+    return false;
+  }
+  return teams.some((t) => seasonResultsStarted(t));
+}
+
 export function calculateWinPace(team: Team): number {
   const gamesPlayed = team.current_wins + team.current_losses;
   if (gamesPlayed === 0) {

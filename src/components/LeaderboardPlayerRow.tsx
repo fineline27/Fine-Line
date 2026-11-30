@@ -5,6 +5,7 @@ import { pickTrackBand, type PickTrackBand } from '../lib/pickScoring';
 import { LockedLineIndicator } from './LockedLineIndicator';
 import { formatColors } from '../content/overallFormats';
 import { useSeasonLock } from '../hooks/useSeasonLock';
+import { formatOverUnderSelections } from '../lib/pickSelectionSummary';
 import type { LeaderboardEntry } from '../lib/rankings';
 import { colors } from '../theme/colors';
 
@@ -28,6 +29,7 @@ export function LeaderboardPlayerRow({
   canExpand,
 }: Props) {
   const { locked: seasonLocked } = useSeasonLock();
+  const showRank = entry.awardPoints && entry.picksSubmitted && entry.rank > 0;
 
   return (
     <View style={[styles.wrap, entry.isMe && styles.wrapMe]}>
@@ -37,7 +39,7 @@ export function LeaderboardPlayerRow({
         disabled={!canExpand}
       >
         <View style={styles.rankCol}>
-          <Text style={styles.rankText}>{entry.picksSubmitted ? `#${entry.rank}` : '—'}</Text>
+          <Text style={styles.rankText}>{showRank ? `#${entry.rank}` : '—'}</Text>
         </View>
         <View style={styles.nameCol}>
           <Text style={styles.nameText}>
@@ -46,16 +48,27 @@ export function LeaderboardPlayerRow({
           </Text>
           {!entry.picksSubmitted ? (
             <Text style={styles.pendingText}>Hasn’t submitted yet</Text>
-          ) : (
+          ) : entry.awardPoints ? (
             <Text style={styles.metaText}>
               {entry.clinched} clinched
               {showBonus ? ` · ${entry.bonusScore} bonus` : ''}
               {canExpand ? (expanded ? ' · hide picks' : ' · tap for picks') : ''}
             </Text>
+          ) : (
+            <Text style={styles.metaText}>
+              {formatOverUnderSelections(entry.overCount, entry.underCount)}
+              {canExpand ? ' · tap for picks' : ''}
+            </Text>
           )}
         </View>
         <Text style={styles.chevron}>{canExpand ? (expanded ? '▾' : '▸') : ''}</Text>
-        <Text style={styles.scoreText}>{entry.picksSubmitted ? entry.score : '—'}</Text>
+        <Text style={[styles.scoreText, !entry.awardPoints && styles.scoreTextSelections]}>
+          {entry.picksSubmitted
+            ? entry.awardPoints
+              ? String(entry.score)
+              : formatOverUnderSelections(entry.overCount, entry.underCount)
+            : '—'}
+        </Text>
       </Pressable>
 
       {expanded && canExpand && entry.picksSubmitted ? (
@@ -72,7 +85,13 @@ export function LeaderboardPlayerRow({
             </View>
           ) : null}
           <Text style={styles.detailTitle}>O/U picks</Text>
-          <Text style={styles.trackLegend}>Green = on track · Red = off track</Text>
+          {entry.awardPoints ? (
+            <Text style={styles.trackLegend}>Green = on track · Red = off track</Text>
+          ) : (
+            <Text style={styles.trackLegend}>
+              Season hasn&apos;t started — points and tracking begin after the first results.
+            </Text>
+          )}
           {seasonLocked && ouPicks.some((p) => p.lockedLineDiffers) ? (
             <Text style={styles.lockHint}>
               LOCK badge = pick saved at a line different from the final board (graded at your
@@ -90,7 +109,9 @@ export function LeaderboardPlayerRow({
                 key={p.abbreviation}
                 style={[
                   styles.ouChip,
-                  trackChipStyle(pickTrackBand(p.evaluation)),
+                  entry.awardPoints
+                    ? trackChipStyle(pickTrackBand(p.evaluation))
+                    : styles.ouChipNeutral,
                 ]}
               >
                 <Text style={styles.ouAbbr}>{p.abbreviation}</Text>
@@ -182,6 +203,12 @@ const styles = StyleSheet.create({
     fontSize: 20,
     minWidth: 36,
     textAlign: 'right',
+  },
+  scoreTextSelections: {
+    fontSize: 12,
+    fontWeight: '700',
+    maxWidth: 120,
+    flexShrink: 1,
   },
   detail: {
     borderTopWidth: 1,

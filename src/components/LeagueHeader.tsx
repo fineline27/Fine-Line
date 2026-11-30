@@ -4,6 +4,7 @@ import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-nati
 import { AppTopMenu } from './AppTopMenu';
 import { SportSwitcher } from './SportSwitcher';
 import { formatColors } from '../content/overallFormats';
+import { formatOverUnderSelections } from '../lib/pickSelectionSummary';
 import { colors } from '../theme/colors';
 
 type RankBlock = {
@@ -27,15 +28,18 @@ type Props = {
   picksSubmitted: boolean;
   bonusScore?: number;
   overallBonusScore?: number;
+  awardPoints?: boolean;
+  pickOverCount?: number;
+  pickUnderCount?: number;
   /** True when the active league is the sport-wide open pool, not a private friends league. */
   isOpenPool?: boolean;
 };
 
-function formatRank({ rank, totalPlayers, loading }: RankBlock): string {
+function formatRank({ rank, totalPlayers, loading }: RankBlock, awardPoints = true): string {
   if (loading) {
     return '…';
   }
-  if (totalPlayers === 0 || rank == null) {
+  if (!awardPoints || totalPlayers === 0 || rank == null) {
     return '—';
   }
   return `#${rank} of ${totalPlayers}`;
@@ -55,10 +59,21 @@ export function LeagueHeader({
   teamCount,
   picksSubmitted,
   bonusScore = 0,
+  awardPoints = true,
+  pickOverCount = 0,
+  pickUnderCount = 0,
   isOpenPool = false,
 }: Props) {
-  const leagueRankText = !picksSubmitted ? 'Locked' : formatRank(league);
+  const selectionSummary = formatOverUnderSelections(pickOverCount, pickUnderCount);
+  const leagueRankText = !picksSubmitted ? 'Locked' : awardPoints ? formatRank(league) : '—';
   const leagueColumnLabel = isOpenPool ? 'Overall pool' : 'Your league';
+  const classicMeta = awardPoints
+    ? `${overallClassicScore} pts overall`
+    : selectionSummary;
+  const stakesMeta = awardPoints ? `${overallStakesScore} pts overall` : selectionSummary;
+  const leagueMeta = awardPoints
+    ? `${myScore} pts · ${leagueName ?? 'League'}`
+    : `${selectionSummary} · ${leagueName ?? 'League'}`;
 
   return (
     <View style={styles.container}>
@@ -80,9 +95,9 @@ export function LeagueHeader({
               {overall.loading ? (
                 <ActivityIndicator color={formatColors.classic} size="small" />
               ) : (
-                <Text style={styles.statRankClassic}>{formatRank(overall)}</Text>
+                <Text style={styles.statRankClassic}>{formatRank(overall, awardPoints)}</Text>
               )}
-              <Text style={styles.statMeta}>{overallClassicScore} pts overall</Text>
+              <Text style={styles.statMeta}>{classicMeta}</Text>
             </Pressable>
 
             <Pressable
@@ -93,9 +108,9 @@ export function LeagueHeader({
               {overallStakes.loading ? (
                 <ActivityIndicator color={formatColors.stakes} size="small" />
               ) : (
-                <Text style={styles.statRankStakes}>{formatRank(overallStakes)}</Text>
+                <Text style={styles.statRankStakes}>{formatRank(overallStakes, awardPoints)}</Text>
               )}
-              <Text style={styles.statMetaStakes}>{overallStakesScore} pts overall</Text>
+              <Text style={styles.statMetaStakes}>{stakesMeta}</Text>
             </Pressable>
 
             <View style={styles.statCellLeague}>
@@ -106,7 +121,7 @@ export function LeagueHeader({
                 <Text style={styles.statRankLeague}>{leagueRankText}</Text>
               )}
               <Text style={styles.statMeta} numberOfLines={2}>
-                {myScore} pts · {leagueName ?? 'League'}
+                {leagueMeta}
                 {' · '}
                 {pickCount}/{teamCount || 30}
                 {picksSubmitted ? ' ✓' : ''}

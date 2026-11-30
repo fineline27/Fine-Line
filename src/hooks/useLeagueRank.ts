@@ -8,6 +8,8 @@ import {
 } from '../lib/bonusQuestions';
 import { fetchLeagueMembers } from '../lib/leagueMembers';
 import { computeStandings } from '../lib/rankings';
+import { shouldAwardPickPoints } from '../lib/teamStatus';
+import { useSport } from '../contexts/SportContext';
 import { fetchAllPredictionsInLeague } from '../lib/predictions';
 import type { Team } from '../types/team';
 
@@ -17,11 +19,15 @@ type RankState = {
   myScore: number;
   clinched: number;
   bonusScore: number;
+  overCount: number;
+  underCount: number;
+  awardPoints: boolean;
   loading: boolean;
 };
 
 export function useLeagueRank(teams: Team[], picksSubmitted: boolean): RankState {
   const { user } = useAuth();
+  const { sport } = useSport();
   const { activeLeague } = useLeague();
   const [state, setState] = useState<RankState>({
     rank: null,
@@ -29,23 +35,30 @@ export function useLeagueRank(teams: Team[], picksSubmitted: boolean): RankState
     myScore: 0,
     clinched: 0,
     bonusScore: 0,
+    overCount: 0,
+    underCount: 0,
+    awardPoints: true,
     loading: true,
   });
 
   const refresh = useCallback(async () => {
-    if (!user || !activeLeague || teams.length === 0) {
+    if (!user || !activeLeague || !sport || teams.length === 0) {
       setState({
         rank: null,
         totalPlayers: 0,
         myScore: 0,
         clinched: 0,
         bonusScore: 0,
+        overCount: 0,
+        underCount: 0,
+        awardPoints: true,
         loading: false,
       });
       return;
     }
 
     setState((s) => ({ ...s, loading: true }));
+    const awardPoints = shouldAwardPickPoints(sport, teams);
 
     try {
       const members = await fetchLeagueMembers(activeLeague.id);
@@ -65,13 +78,16 @@ export function useLeagueRank(teams: Team[], picksSubmitted: boolean): RankState
       if (!picksSubmitted) {
         const ownPredictions = await fetchAllPredictionsInLeague(activeLeague.id);
         const mineOnly = ownPredictions.filter((p) => p.user_id === user.id);
-        const result = computeStandings(user.id, mineOnly, teams, bonusBundle);
+        const result = computeStandings(user.id, mineOnly, teams, bonusBundle, undefined, awardPoints);
         setState({
           rank: null,
           totalPlayers: submittedCount,
           myScore: result.myScore,
           clinched: result.clinched,
           bonusScore: result.bonusScore,
+          overCount: result.overCount,
+          underCount: result.underCount,
+          awardPoints: result.awardPoints,
           loading: false,
         });
         return;
@@ -79,7 +95,7 @@ export function useLeagueRank(teams: Team[], picksSubmitted: boolean): RankState
 
       const predictions = await fetchAllPredictionsInLeague(activeLeague.id);
       const submittedPredictions = predictions.filter((p) => submittedUserIds.has(p.user_id));
-      const result = computeStandings(user.id, submittedPredictions, teams, bonusBundle);
+      const result = computeStandings(user.id, submittedPredictions, teams, bonusBundle, undefined, awardPoints);
       setState({
         ...result,
         totalPlayers: submittedCount,
@@ -92,10 +108,13 @@ export function useLeagueRank(teams: Team[], picksSubmitted: boolean): RankState
         myScore: 0,
         clinched: 0,
         bonusScore: 0,
+        overCount: 0,
+        underCount: 0,
+        awardPoints: true,
         loading: false,
       });
     }
-  }, [user, activeLeague, teams, picksSubmitted]);
+  }, [user, activeLeague, sport, teams, picksSubmitted]);
 
   useEffect(() => {
     void refresh();

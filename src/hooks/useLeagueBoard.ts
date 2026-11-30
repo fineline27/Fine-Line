@@ -2,6 +2,8 @@ import { useCallback, useEffect, useState } from 'react';
 
 import { useAuth } from '../contexts/AuthContext';
 import { useLeague } from '../contexts/LeagueContext';
+import { useSport } from '../contexts/SportContext';
+import { shouldAwardPickPoints } from '../lib/teamStatus';
 import {
   fetchBonusAnswersForLeague,
   fetchBonusQuestionsForLeague,
@@ -43,6 +45,7 @@ type BoardState = {
 
 export function useLeagueBoard(teams: Team[], picksSubmitted: boolean) {
   const { user } = useAuth();
+  const { sport } = useSport();
   const { activeLeague } = useLeague();
   const [state, setState] = useState<BoardState>({
     members: [],
@@ -57,7 +60,7 @@ export function useLeagueBoard(teams: Team[], picksSubmitted: boolean) {
   });
 
   const refresh = useCallback(async () => {
-    if (!user || !activeLeague || teams.length === 0) {
+    if (!user || !activeLeague || !sport || teams.length === 0) {
       setState({
         members: [],
         leaderboard: [],
@@ -110,7 +113,15 @@ export function useLeagueBoard(teams: Team[], picksSubmitted: boolean) {
       const bonusBundle =
         bonusQuestions.length > 0 ? { questions: bonusQuestions, answers: bonusAnswers } : undefined;
 
-      const leaderboard = computeLeaderboard(user.id, predictions, teams, members, bonusBundle);
+      const awardPoints = shouldAwardPickPoints(sport, teams);
+      const leaderboard = computeLeaderboard(
+        user.id,
+        predictions,
+        teams,
+        members,
+        bonusBundle,
+        awardPoints,
+      );
 
       const picksByTeam = new Map<string, TeamGroupPick['entries']>();
       if (picksSubmitted) {
@@ -167,7 +178,7 @@ export function useLeagueBoard(teams: Team[], picksSubmitted: boolean) {
         error: err instanceof Error ? err.message : 'Failed to load league board',
       });
     }
-  }, [user, activeLeague, teams, picksSubmitted]);
+  }, [user, activeLeague, sport, teams, picksSubmitted]);
 
   useEffect(() => {
     void refresh();
