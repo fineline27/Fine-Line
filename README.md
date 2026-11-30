@@ -26,7 +26,8 @@ Set `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` (or legacy `SUPABASE_ANON_KEY`
 | [`01-seed-30-nba-teams.sql`](supabase/01-seed-30-nba-teams.sql) | When you need all 30 NBA teams + RLS read access |
 | [`update-ou-lines-2026-27.sql`](supabase/update-ou-lines-2026-27.sql) | Update **2026–27** win-total O/U lines only (keeps records and picks) |
 | [`update-ou-lines-phi-por-gsw-phx-oct-2026.sql`](supabase/update-ou-lines-phi-por-gsw-phx-oct-2026.sql) | **Line moves:** PHI 49.5→50.5, POR 41.5→42.5, GSW 40.5→35.5, PHX 40.5→39.5 |
-| [`update-team-records-nov-26-2026.sql`](supabase/update-team-records-nov-26-2026.sql) | **Season records:** all 30 teams W-L through ~26 Nov 2026 |
+| [`update-team-records-nov-30-2026.sql`](supabase/update-team-records-nov-30-2026.sql) | **Season records:** all 30 teams W-L through ~30 Nov 2026 |
+| [`update-team-records-nov-26-2026.sql`](supabase/update-team-records-nov-26-2026.sql) | Prior snapshot (~26 Nov 2026) |
 | [`update-team-records-nov-23-2026.sql`](supabase/update-team-records-nov-23-2026.sql) | Prior snapshot (~23 Nov 2026) |
 | [`update-team-records-nov-19-2026.sql`](supabase/update-team-records-nov-19-2026.sql) | Prior snapshot (~19 Nov 2026) |
 | [`update-team-records-nov-17-2026.sql`](supabase/update-team-records-nov-17-2026.sql) | Prior snapshot (~17 Nov 2026) |
