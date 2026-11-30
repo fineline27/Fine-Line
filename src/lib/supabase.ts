@@ -3,7 +3,19 @@ import { createClient, SupabaseClient } from '@supabase/supabase-js';
 import { Platform } from 'react-native';
 
 import { assertSupabaseConfig, getSupabaseProjectRef } from './supabaseConfig';
+import { parseOuLine } from './formatOuLine';
 import type { Team } from '../types/team';
+
+function normalizeTeamRow(row: Team): Team {
+  const ou = parseOuLine(row.ou_line);
+  return {
+    ...row,
+    ou_line: Number.isFinite(ou) ? ou : 0,
+    total_season_games: Number(row.total_season_games) || 0,
+    current_wins: Number(row.current_wins) || 0,
+    current_losses: Number(row.current_losses) || 0,
+  };
+}
 
 let client: SupabaseClient | null = null;
 
@@ -84,7 +96,7 @@ export async function fetchTeams(sport = 'NBA'): Promise<Team[]> {
     }
 
     const batch = (data ?? []) as Team[];
-    allTeams.push(...batch);
+    allTeams.push(...batch.map(normalizeTeamRow));
 
     if (batch.length < pageSize) {
       break;
@@ -106,6 +118,13 @@ export async function fetchTeams(sport = 'NBA'): Promise<Team[]> {
   ) {
     throw new Error(
       `Project ${projectRef}: only ${allTeams.length} ${sport} teams returned (expected ${expectedCount}). In Supabase SQL Editor run ${teamsSetupSqlHint(sport)}, then refresh.`,
+    );
+  }
+
+  const missingLines = allTeams.filter((t) => !Number.isFinite(t.ou_line) || t.ou_line <= 0);
+  if (missingLines.length > 0 && sport === 'AFL') {
+    throw new Error(
+      `Project ${projectRef}: ${missingLines.length} AFL club(s) have no O/U line in the database. In Supabase SQL Editor run supabase/update-ou-lines-afl-2026.sql (or re-run 17a-afl-teams.sql), then refresh.`,
     );
   }
 

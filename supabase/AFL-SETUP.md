@@ -8,6 +8,8 @@ Supabase SQL Editor can be awkward with long files. **Do not paste one giant blo
 | 2 | [`17b-afl-season-lock-rls.sql`](17b-afl-season-lock-rls.sql) | 90 |
 | 3 | [`17c-afl-open-pool.sql`](17c-afl-open-pool.sql) | 75 |
 
+**Lines showing as blank or zero?** Re-run step 1 (`17a-afl-teams.sql`) — it updates O/U on existing rows. Or run `update-ou-lines-afl-2026.sql` only.
+
 **Already have AFL teams?** Run only the steps you need. To refresh **O/U lines only** (~23 lines):
 
 - [`update-ou-lines-afl-2026.sql`](update-ou-lines-afl-2026.sql)
