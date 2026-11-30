@@ -1,7 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 
-import { defaultSportForNewPlayer } from '../lib/sportAvailability';
 import { useAuth } from './AuthContext';
 
 export type SportId = 'NBA' | 'NFL' | 'AFL';
@@ -68,15 +67,8 @@ export function SportProvider({ children }: { children: React.ReactNode }) {
         const storedOption = SPORT_OPTIONS.find((o) => o.id === stored);
         if (!cancelled && storedOption?.available) {
           setSportState(storedOption.id);
-        } else if (!cancelled && !stored?.trim()) {
-          const recommended = defaultSportForNewPlayer();
-          const recommendedOption = SPORT_OPTIONS.find((o) => o.id === recommended);
-          if (recommendedOption?.available) {
-            await AsyncStorage.setItem(SPORT_STORAGE_KEY, recommended);
-            setSportState(recommended);
-          }
         }
-        // Do not force null when storage is empty — avoids racing select-sport before setItem finishes.
+        // No stored sport → stay null so Home is where users choose (do not auto-select).
       } finally {
         if (!cancelled) {
           setIsLoading(false);

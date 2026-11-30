@@ -55,9 +55,11 @@ export function SportHomeScreen() {
       <Text style={styles.title}>Home</Text>
       <Text style={styles.heading}>Choose a sport</Text>
       <Text style={styles.subtitle}>
-        {anyPicksOpen
-          ? 'New here? Start with a sport marked Pick now — you’ll join the overall pool automatically. Friend leagues are optional later.'
-          : 'Pick a sport — you&apos;ll join the overall pool automatically. Friend leagues are optional later.'}
+        {sport
+          ? 'You can switch sport anytime from here. Friend leagues are optional later.'
+          : anyPicksOpen
+            ? 'Choose a sport below to get started — try one marked Pick now. You’ll join the overall pool automatically.'
+            : "Choose a sport below — you'll join the overall pool automatically. Friend leagues are optional later."}
       </Text>
 
       {sortedOptions.map((option) => {
@@ -118,9 +120,11 @@ export function SportHomeScreen() {
 
       {sport ? (
         <Pressable onPress={() => router.replace('/')} style={styles.backToPicks}>
-          <Text style={styles.backToPicksText}>Go to My picks</Text>
+          <Text style={styles.backToPicksText}>Continue to My picks</Text>
         </Pressable>
-      ) : null}
+      ) : (
+        <Text style={styles.chooseHint}>Select a sport above to open My picks.</Text>
+      )}
     </SafeAreaView>
   );
 }
@@ -237,5 +241,12 @@ const styles = StyleSheet.create({
     color: colors.textSecondary,
     fontWeight: '600',
     fontSize: 15,
+  },
+  chooseHint: {
+    marginTop: 12,
+    textAlign: 'center',
+    color: colors.textMuted,
+    fontSize: 14,
+    fontWeight: '600',
   },
 });
