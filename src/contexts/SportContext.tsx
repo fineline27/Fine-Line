@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 
+import { fetchIsReturningPlayer } from '../lib/returningPlayer';
 import { useAuth } from './AuthContext';
 
 export type SportId = 'NBA' | 'NFL' | 'AFL';
@@ -87,6 +88,12 @@ export function SportProvider({ children }: { children: React.ReactNode }) {
     const option = SPORT_OPTIONS.find((o) => o.id === next);
     if (!option?.available) {
       return;
+    }
+    if (next === 'NBA') {
+      const returning = await fetchIsReturningPlayer();
+      if (!returning) {
+        return;
+      }
     }
     await AsyncStorage.setItem(SPORT_STORAGE_KEY, next);
     setSportState(next);

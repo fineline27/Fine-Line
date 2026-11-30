@@ -38,13 +38,33 @@ export function sportHomeBadge(
   return 'pick_now';
 }
 
-export function sportHomeDescription(option: {
-  id: SportId;
-  available: boolean;
-  description: string;
-}): string {
-  if (!option.available) {
+/** Home tab: new players can pick AFL; NBA is for returning Fine Line players. NFL stays disabled. */
+export function isSportSelectableOnHome(
+  sport: SportId,
+  isReturning: boolean,
+): boolean {
+  if (sport === 'NFL') {
+    return false;
+  }
+  if (sport === 'NBA') {
+    return isReturning;
+  }
+  return sport === 'AFL';
+}
+
+export function sportHomeDescription(
+  option: {
+    id: SportId;
+    available: boolean;
+    description: string;
+  },
+  isReturning: boolean,
+): string {
+  if (option.id === 'NFL' || !option.available) {
     return option.description;
+  }
+  if (option.id === 'NBA' && !isReturning) {
+    return 'Previous-season players only · start with AFL picks below';
   }
   if (option.id === 'NBA' && !isSportPicksOpen('NBA')) {
     return '30 teams · season in progress · picks locked · standings only';

@@ -5,8 +5,10 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useAuth } from '../contexts/AuthContext';
 import { SPORT_OPTIONS, useSport } from '../contexts/SportContext';
+import { useReturningPlayer } from '../hooks/useReturningPlayer';
 import {
   isSportPicksOpen,
+  isSportSelectableOnHome,
   sortSportsForHome,
   sportHomeBadge,
   sportHomeDescription,
@@ -29,6 +31,7 @@ function badgeLabel(kind: ReturnType<typeof sportHomeBadge>): string | null {
 export function SportHomeScreen() {
   const { session, isLoading: authLoading } = useAuth();
   const { sport, setSport } = useSport();
+  const { isReturning } = useReturningPlayer();
 
   const sortedOptions = useMemo(() => sortSportsForHome(SPORT_OPTIONS), []);
   const anyPicksOpen = useMemo(
@@ -63,17 +66,18 @@ export function SportHomeScreen() {
       </Text>
 
       {sortedOptions.map((option) => {
-        const unavailable = !option.available;
-        const badge = sportHomeBadge(option);
+        const selectable = isSportSelectableOnHome(option.id, isReturning);
+        const unavailable = !option.available || !selectable;
+        const badge = !selectable && option.id === 'NBA' ? 'coming_soon' : sportHomeBadge(option);
         const badgeText = badgeLabel(badge);
         const isCurrent = sport === option.id;
-        const picksOpen = option.available && isSportPicksOpen(option.id);
+        const picksOpen = selectable && isSportPicksOpen(option.id);
         return (
           <Pressable
             key={option.id}
             disabled={unavailable}
             onPress={() => {
-              if (option.available) {
+              if (selectable) {
                 void onSelectSport(option.id);
               }
             }}
@@ -82,7 +86,7 @@ export function SportHomeScreen() {
               isCurrent && styles.cardActive,
               badge === 'pick_now' && styles.cardRecommended,
               unavailable && styles.cardLocked,
-              pressed && option.available && styles.cardPressed,
+              pressed && selectable && styles.cardPressed,
             ]}
           >
             <View style={styles.cardRow}>
@@ -109,7 +113,7 @@ export function SportHomeScreen() {
               )}
             </View>
             <Text style={[styles.cardDesc, unavailable && styles.textMuted]}>
-              {sportHomeDescription(option)}
+              {sportHomeDescription(option, isReturning)}
             </Text>
             {picksOpen && !isCurrent ? (
               <Text style={styles.newUserHint}>Picks open — new and returning players welcome</Text>

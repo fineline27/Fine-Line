@@ -2,7 +2,8 @@ import { router } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { SPORT_OPTIONS, useSport, type SportId } from '../contexts/SportContext';
-import { isSportPicksOpen } from '../lib/sportAvailability';
+import { useReturningPlayer } from '../hooks/useReturningPlayer';
+import { isSportPicksOpen, isSportSelectableOnHome } from '../lib/sportAvailability';
 import { colors } from '../theme/colors';
 
 type Props = {
@@ -12,7 +13,10 @@ type Props = {
 
 export function SportSwitcher({ navigateToPicks = false }: Props) {
   const { sport, setSport } = useSport();
-  const options = SPORT_OPTIONS.filter((o) => o.available);
+  const { isReturning } = useReturningPlayer();
+  const options = SPORT_OPTIONS.filter(
+    (o) => o.available && isSportSelectableOnHome(o.id, isReturning),
+  );
 
   async function onSelect(id: SportId) {
     if (sport === id) {
