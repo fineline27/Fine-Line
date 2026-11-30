@@ -51,7 +51,7 @@ export default function LoginScreen() {
     setError(null);
     try {
       await signIn(email.trim(), password, captchaToken);
-      router.replace('/');
+      router.replace('/home');
     } catch (err) {
       setError(mapSignInError(err));
       captchaRef.current?.reset();
@@ -76,7 +76,7 @@ export default function LoginScreen() {
 
           <View style={styles.formBlock}>
             <Text style={styles.formTitle}>Sign in</Text>
-            <Text style={styles.formHint}>Free to play · NBA season O/U · mates optional</Text>
+            <Text style={styles.formHint}>Free to play · AFL picks open · NBA season in progress</Text>
 
             <TextInput
               style={styles.input}
