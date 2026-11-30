@@ -76,7 +76,7 @@ export const TERMS_SECTIONS: Array<{ title: string; body: string }> = [
   {
     title: 'No affiliation',
     body:
-      'Fine Line is not affiliated with, endorsed by, or sponsored by the NBA, any team, league, or player. Team and player names are used for identification only.',
+      'Fine Line is not affiliated with, endorsed by, or sponsored by the NBA, AFL, any team, league, or player. Team and player names are used for identification only.',
   },
   {
     title: 'Accounts',

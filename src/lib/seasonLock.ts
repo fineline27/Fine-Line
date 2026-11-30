@@ -1,36 +1,71 @@
 import Constants from 'expo-constants';
 
-/** First tip 5:30 am ACDT Wed 21 Oct 2026 → 2026-10-20T19:00:00.000Z. Override with EXPO_PUBLIC_NBA_SEASON_LOCK_ISO */
-const DEFAULT_NBA_LOCK_ISO = '2026-10-20T19:00:00.000Z';
+import type { SportId } from '../contexts/SportContext';
 
-function readLockIso(): string {
-  const extra = Constants.expoConfig?.extra as { nbaSeasonLockIso?: string } | undefined;
+/** First NBA tip 5:30 am ACDT Wed 21 Oct 2026 → 2026-10-20T19:00:00.000Z */
+const DEFAULT_NBA_LOCK_ISO = '2026-10-20T19:00:00.000Z';
+/** AFL 2026 Opening Round first bounce (7:30 pm AEDT Thu 5 Mar 2026). */
+const DEFAULT_AFL_LOCK_ISO = '2026-03-05T08:30:00.000Z';
+
+type ExpoExtra = {
+  nbaSeasonLockIso?: string;
+  aflSeasonLockIso?: string;
+};
+
+function readEnv(key: string): string | undefined {
+  if (typeof process === 'undefined') {
+    return undefined;
+  }
+  const value = process.env?.[key]?.trim();
+  return value || undefined;
+}
+
+function lockIsoForSport(sport: SportId): string {
+  const extra = Constants.expoConfig?.extra as ExpoExtra | undefined;
+  if (sport === 'AFL') {
+    const fromExtra = extra?.aflSeasonLockIso?.trim();
+    if (fromExtra) {
+      return fromExtra;
+    }
+    return readEnv('EXPO_PUBLIC_AFL_SEASON_LOCK_ISO') ?? DEFAULT_AFL_LOCK_ISO;
+  }
   const fromExtra = extra?.nbaSeasonLockIso?.trim();
   if (fromExtra) {
     return fromExtra;
   }
-  const fromEnv =
-    typeof process !== 'undefined' && process.env?.EXPO_PUBLIC_NBA_SEASON_LOCK_ISO?.trim();
-  if (fromEnv) {
-    return fromEnv;
-  }
-  return DEFAULT_NBA_LOCK_ISO;
+  return readEnv('EXPO_PUBLIC_NBA_SEASON_LOCK_ISO') ?? DEFAULT_NBA_LOCK_ISO;
 }
 
-export function getNbaSeasonLockDate(): Date {
-  const parsed = new Date(readLockIso());
+export function getSeasonLockDate(sport: SportId): Date {
+  const parsed = new Date(lockIsoForSport(sport));
+  const fallback = sport === 'AFL' ? DEFAULT_AFL_LOCK_ISO : DEFAULT_NBA_LOCK_ISO;
   if (Number.isNaN(parsed.getTime())) {
-    return new Date(DEFAULT_NBA_LOCK_ISO);
+    return new Date(fallback);
   }
   return parsed;
 }
 
-export function isNbaPickEditingLocked(now = new Date()): boolean {
-  return now.getTime() >= getNbaSeasonLockDate().getTime();
+/** @deprecated Use getSeasonLockDate('NBA') */
+export function getNbaSeasonLockDate(): Date {
+  return getSeasonLockDate('NBA');
 }
 
+export function isPickEditingLocked(sport: SportId, now = new Date()): boolean {
+  return now.getTime() >= getSeasonLockDate(sport).getTime();
+}
+
+/** @deprecated Use isPickEditingLocked('NBA') */
+export function isNbaPickEditingLocked(now = new Date()): boolean {
+  return isPickEditingLocked('NBA', now);
+}
+
+export function msUntilSeasonLock(sport: SportId, now = new Date()): number {
+  return Math.max(0, getSeasonLockDate(sport).getTime() - now.getTime());
+}
+
+/** @deprecated Use msUntilSeasonLock('NBA') */
 export function msUntilNbaSeasonLock(now = new Date()): number {
-  return Math.max(0, getNbaSeasonLockDate().getTime() - now.getTime());
+  return msUntilSeasonLock('NBA', now);
 }
 
 export function formatSeasonLockCountdown(msRemaining: number): string {
@@ -50,8 +85,8 @@ export function formatSeasonLockCountdown(msRemaining: number): string {
   return `${minutes}m until picks lock`;
 }
 
-export function formatSeasonLockLocalDate(): string {
-  return getNbaSeasonLockDate().toLocaleString(undefined, {
+export function formatSeasonLockLocalDate(sport: SportId): string {
+  return getSeasonLockDate(sport).toLocaleString(undefined, {
     weekday: 'short',
     month: 'short',
     day: 'numeric',
@@ -60,4 +95,11 @@ export function formatSeasonLockLocalDate(): string {
     minute: '2-digit',
     timeZoneName: 'short',
   });
+}
+
+export function firstGameStartedMessage(sport: SportId): string {
+  if (sport === 'AFL') {
+    return 'The first AFL games have started. Your O/U and bonus picks can no longer be changed.';
+  }
+  return 'The first NBA games have started. Your O/U and bonus picks can no longer be changed.';
 }

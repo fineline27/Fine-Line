@@ -193,7 +193,7 @@ export default function LeagueBoardScreen() {
               )}
               ListHeaderComponent={
                 <Text style={styles.listHint}>
-                  Rankings update when you refresh after NBA wins and losses change team records.
+                  Rankings update when you refresh after wins and losses change team records.
                   {showBonus ? ' Ties break on bonus points (MVP, champion, ROY).' : ''}
                 </Text>
               }

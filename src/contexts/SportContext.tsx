@@ -28,8 +28,8 @@ export const SPORT_OPTIONS: SportOption[] = [
   {
     id: 'AFL',
     label: 'AFL',
-    description: 'Coming soon',
-    available: false,
+    description: '18 clubs · 23-game season O/U',
+    available: true,
   },
 ];
 

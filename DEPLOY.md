@@ -30,6 +30,7 @@ Open **SQL Editor** → **New query**. Run each file from the repo **once**, in 
 | 3 | `supabase/03-sport-leaderboard-rls.sql` | Overall leaderboard reads |
 | 4 | `supabase/04-league-submit-and-roster.sql` | Submit picks, gated board |
 | 5 | `supabase/01-seed-30-nba-teams.sql` | 30 NBA teams (skip if already 30 rows) |
+| 5b | `supabase/17-afl-setup.sql` | AFL: 18 clubs, `OPENAFL` pool, sport-aware pick lock, bonus questions |
 | 6 | `supabase/update-ou-lines-2026-27.sql` | 2026–27 O/U lines |
 | 7 | `supabase/05-bonus-questions.sql` | Bonus tables |
 | 8 | `supabase/06-mandatory-bonus-questions.sql` | Bonus on all leagues |
