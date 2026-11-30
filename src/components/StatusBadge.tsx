@@ -4,7 +4,7 @@ import type { TeamStatus } from '../types/team';
 import { colors } from '../theme/colors';
 
 type Props = {
-  status: TeamStatus;
+  status: TeamStatus | null;
 };
 
 function statusColors(status: TeamStatus) {
@@ -17,6 +17,9 @@ function statusColors(status: TeamStatus) {
 }
 
 export function StatusBadge({ status }: Props) {
+  if (!status) {
+    return null;
+  }
   const palette = statusColors(status);
 
   return (
