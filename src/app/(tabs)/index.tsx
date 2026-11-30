@@ -197,7 +197,9 @@ export default function StandingsScreen() {
         <View style={styles.centered}>
           <Text style={styles.errorTitle}>Joining overall pool…</Text>
           <Text style={styles.errorBody}>
-            In Supabase SQL Editor, run supabase/RUN-THIS-league-and-pool-fix.sql once, then tap Try again.
+            {sport === 'AFL'
+              ? 'In Supabase SQL Editor, run supabase/17c-afl-open-pool.sql (after 17a and 17b — see AFL-SETUP.md), then tap Try again.'
+              : 'In Supabase SQL Editor, run supabase/RUN-THIS-league-and-pool-fix.sql once, then tap Try again.'}
           </Text>
           <Pressable style={styles.retryButton} onPress={() => void refreshLeagues()}>
             <Text style={styles.retryText}>Try again</Text>
@@ -229,7 +231,9 @@ export default function StandingsScreen() {
         <View style={styles.centered}>
           <Text style={styles.emptyTitle}>No teams yet</Text>
           <Text style={styles.emptyBody}>
-            Add rows to the Supabase `teams` table to populate the league.
+            {sport === 'AFL'
+              ? 'Run supabase/17a-afl-teams.sql in the Supabase SQL Editor (see supabase/AFL-SETUP.md), then pull to refresh.'
+              : 'Add rows to the Supabase `teams` table to populate the league.'}
           </Text>
         </View>
       ) : (
