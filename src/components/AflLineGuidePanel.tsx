@@ -15,7 +15,7 @@ export function AflLineGuidePanel({ lockAtLabel, countdownLabel }: Props) {
       title={AFL_LINE_GUIDE.title}
       hintCollapsed={`${countdownLabel} · ${AFL_LINE_GUIDE.hintCollapsed}`}
       hintExpanded={AFL_LINE_GUIDE.hintExpanded}
-      defaultExpanded
+      defaultExpanded={false}
       wrapStyle={styles.wrap}
       toggleStyle={styles.toggle}
     >
