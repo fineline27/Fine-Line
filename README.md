@@ -47,7 +47,7 @@ Set `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` (or legacy `SUPABASE_ANON_KEY`
 | [`15-unblock-signup-drop-username-trigger.sql`](supabase/15-unblock-signup-drop-username-trigger.sql) | **Fastest fix** — only removes the blocking auth trigger (2 lines) |
 | [`fix-play-solo-and-leagues.sql`](supabase/fix-play-solo-and-leagues.sql) | Same fixes (included in RUN-THIS file) |
 
-After the season, set `winning_answer` on rows in **`bonus_questions`** (Table Editor) to score bonus points. Use exact team or player names as stored in picks. Refresh the player list with `npm run refresh:nba-players` (ESPN rosters → `src/data/nba-players.json`) and `npm run refresh:afl-players` (when a roster source is available; AFL also allows typed custom names in the app).
+After the season, set `winning_answer` on rows in **`bonus_questions`** (Table Editor) to score bonus points. Use exact team or player names as stored in picks. Refresh AFL bonus player suggestions with `npm run refresh:afl-players` (2027 Toyota AFL Premiership squads from AFL.com.au → `src/data/afl-players.json`). Override with `AFL_SQUAD_YEAR` or `AFL_COMP_SEASON_ID` if needed. AFL tiebreakers also accept typed custom names in the app. NBA lists: `npm run refresh:nba-players`.
 
 **Do not** mix schema + sample 3-team inserts + delete/insert in one paste from chat. Tables already exist → run **`01-seed-30-nba-teams.sql` only** (copy from the repo file in Cursor).
 
