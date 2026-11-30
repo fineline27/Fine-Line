@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { formatOuLine } from '../lib/formatOuLine';
 import { effectiveLockedOuLine, marketLineDiffersFromPickLock } from '../lib/ouLine';
 import { evaluatePick } from '../lib/pickScoring';
 import { getTeamStatus } from '../lib/teamStatus';
@@ -75,10 +76,15 @@ export function TeamCard({
 
         <TeamRecordStrip team={team} />
 
+        <View style={styles.seasonBoardLine}>
+          <Text style={styles.seasonBoardLineLabel}>Season O/U</Text>
+          <Text style={styles.seasonBoardLineValue}>{formatOuLine(team.ou_line)}</Text>
+        </View>
+
         {pick ? (
           <View style={styles.seasonLockedPanel}>
             <Text style={styles.seasonLockedLineLabel}>Locked line</Text>
-            <Text style={styles.seasonLockedLineValue}>{gradedLine.toFixed(1)}</Text>
+            <Text style={styles.seasonLockedLineValue}>{formatOuLine(gradedLine)}</Text>
             <View style={styles.seasonLockedMetaRow}>
               <Text
                 style={[
@@ -166,7 +172,7 @@ export function TeamCard({
             </Text>
             {pick ? (
               <Text style={[styles.lineColValue, styles.lineColValueLocked]}>
-                {gradedLine.toFixed(1)}
+                {formatOuLine(gradedLine)}
               </Text>
             ) : (
               <Text style={styles.lineColEmpty}>—</Text>
@@ -185,7 +191,7 @@ export function TeamCard({
                 pick && lineMoved && styles.lineColValueCurrentMoved,
               ]}
             >
-              {boardLine.toFixed(1)}
+              {formatOuLine(boardLine)}
             </Text>
             <Text style={styles.lineColHint}>Live season O/U</Text>
           </View>
@@ -477,6 +483,30 @@ const styles = StyleSheet.create({
     fontSize: 11,
     marginTop: 8,
     textAlign: 'center',
+  },
+  seasonBoardLine: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
+    justifyContent: 'space-between',
+    marginTop: 10,
+    paddingVertical: 10,
+    paddingHorizontal: 12,
+    borderRadius: 10,
+    backgroundColor: colors.surfaceElevated,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  seasonBoardLineLabel: {
+    color: colors.textMuted,
+    fontSize: 11,
+    fontWeight: '800',
+    letterSpacing: 0.6,
+    textTransform: 'uppercase',
+  },
+  seasonBoardLineValue: {
+    color: colors.textPrimary,
+    fontSize: 22,
+    fontWeight: '900',
   },
   seasonLockedPanel: {
     alignItems: 'center',
