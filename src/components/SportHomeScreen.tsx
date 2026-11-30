@@ -1,14 +1,40 @@
 import { Redirect, router } from 'expo-router';
+import { useMemo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useAuth } from '../contexts/AuthContext';
 import { SPORT_OPTIONS, useSport } from '../contexts/SportContext';
+import {
+  isSportPicksOpen,
+  sortSportsForHome,
+  sportHomeBadge,
+  sportHomeDescription,
+} from '../lib/sportAvailability';
 import { colors } from '../theme/colors';
+
+function badgeLabel(kind: ReturnType<typeof sportHomeBadge>): string | null {
+  switch (kind) {
+    case 'coming_soon':
+      return 'Locked';
+    case 'season_locked':
+      return 'Season locked';
+    case 'pick_now':
+      return 'Pick now';
+    default:
+      return null;
+  }
+}
 
 export function SportHomeScreen() {
   const { session, isLoading: authLoading } = useAuth();
   const { sport, setSport } = useSport();
+
+  const sortedOptions = useMemo(() => sortSportsForHome(SPORT_OPTIONS), []);
+  const anyPicksOpen = useMemo(
+    () => SPORT_OPTIONS.some((o) => o.available && isSportPicksOpen(o.id)),
+    [],
+  );
 
   if (!authLoading && !session) {
     return <Redirect href="/login" />;
@@ -29,17 +55,21 @@ export function SportHomeScreen() {
       <Text style={styles.title}>Home</Text>
       <Text style={styles.heading}>Choose a sport</Text>
       <Text style={styles.subtitle}>
-        Pick a sport — you&apos;ll join the overall pool automatically. Friend leagues are optional
-        later.
+        {anyPicksOpen
+          ? 'New here? Start with a sport marked Pick now — you’ll join the overall pool automatically. Friend leagues are optional later.'
+          : 'Pick a sport — you&apos;ll join the overall pool automatically. Friend leagues are optional later.'}
       </Text>
 
-      {SPORT_OPTIONS.map((option) => {
-        const locked = !option.available;
+      {sortedOptions.map((option) => {
+        const unavailable = !option.available;
+        const badge = sportHomeBadge(option);
+        const badgeText = badgeLabel(badge);
         const isCurrent = sport === option.id;
+        const picksOpen = option.available && isSportPicksOpen(option.id);
         return (
           <Pressable
             key={option.id}
-            disabled={locked}
+            disabled={unavailable}
             onPress={() => {
               if (option.available) {
                 void onSelectSport(option.id);
@@ -48,21 +78,40 @@ export function SportHomeScreen() {
             style={({ pressed }) => [
               styles.card,
               isCurrent && styles.cardActive,
-              locked && styles.cardLocked,
+              badge === 'pick_now' && styles.cardRecommended,
+              unavailable && styles.cardLocked,
               pressed && option.available && styles.cardPressed,
             ]}
           >
             <View style={styles.cardRow}>
-              <Text style={[styles.cardTitle, locked && styles.textMuted]}>{option.label}</Text>
-              {locked ? (
-                <View style={styles.lockBadge}>
-                  <Text style={styles.lockText}>Locked</Text>
+              <Text style={[styles.cardTitle, unavailable && styles.textMuted]}>{option.label}</Text>
+              {badgeText ? (
+                <View
+                  style={[
+                    styles.lockBadge,
+                    badge === 'pick_now' && styles.pickNowBadge,
+                    badge === 'season_locked' && styles.seasonLockedBadge,
+                  ]}
+                >
+                  <Text
+                    style={[
+                      styles.lockText,
+                      badge === 'pick_now' && styles.pickNowText,
+                    ]}
+                  >
+                    {badgeText}
+                  </Text>
                 </View>
               ) : (
                 <Text style={styles.selectHint}>{isCurrent ? 'Continue' : 'Select'}</Text>
               )}
             </View>
-            <Text style={[styles.cardDesc, locked && styles.textMuted]}>{option.description}</Text>
+            <Text style={[styles.cardDesc, unavailable && styles.textMuted]}>
+              {sportHomeDescription(option)}
+            </Text>
+            {picksOpen && !isCurrent ? (
+              <Text style={styles.newUserHint}>Recommended for new players</Text>
+            ) : null}
           </Pressable>
         );
       })}
@@ -118,6 +167,9 @@ const styles = StyleSheet.create({
   cardActive: {
     borderColor: colors.accent,
   },
+  cardRecommended: {
+    borderColor: 'rgba(34, 197, 94, 0.45)',
+  },
   cardLocked: {
     opacity: 0.55,
   },
@@ -154,11 +206,27 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.border,
   },
+  pickNowBadge: {
+    backgroundColor: 'rgba(34, 197, 94, 0.12)',
+    borderColor: 'rgba(34, 197, 94, 0.35)',
+  },
+  seasonLockedBadge: {
+    backgroundColor: colors.surfaceElevated,
+  },
   lockText: {
     color: colors.textMuted,
     fontSize: 11,
     fontWeight: '700',
     textTransform: 'uppercase',
+  },
+  pickNowText: {
+    color: colors.statusOnTrack,
+  },
+  newUserHint: {
+    marginTop: 8,
+    color: colors.statusOnTrack,
+    fontSize: 12,
+    fontWeight: '700',
   },
   backToPicks: {
     marginTop: 12,

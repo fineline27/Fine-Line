@@ -3,7 +3,7 @@ import { Platform, StyleSheet, Text, View } from 'react-native';
 import { colors } from '../theme/colors';
 
 const FEATURES = [
-  { kicker: 'Pick', title: 'Every NBA win total', detail: 'OVER or UNDER all 30 teams' },
+  { kicker: 'Pick', title: 'Win totals O/U', detail: 'AFL is open for new picks · NBA standings live' },
   { kicker: 'Play', title: 'Leagues with mates', detail: 'Submit picks, then see the board' },
   { kicker: 'Win', title: 'Live standings', detail: 'Rank shifts as the season rolls' },
 ] as const;
@@ -33,12 +33,12 @@ export function AuthLandingHero() {
 
       <View style={styles.demoCard}>
         <View style={styles.demoTop}>
-          <Text style={styles.demoTeam}>OKC Thunder</Text>
+          <Text style={styles.demoTeam}>Hawthorn Hawks</Text>
           <View style={styles.demoOu}>
             <View style={styles.demoOuCircle}>
               <Text style={styles.demoOuCircleText}>O/U</Text>
             </View>
-            <Text style={styles.demoOuValue}>62.5</Text>
+            <Text style={styles.demoOuValue}>16.5</Text>
           </View>
         </View>
         <View style={styles.demoPills}>
