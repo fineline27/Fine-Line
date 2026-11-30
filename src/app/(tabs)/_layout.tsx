@@ -2,7 +2,7 @@ import { Tabs } from 'expo-router';
 
 import { colors } from '../../theme/colors';
 
-/** Open the Home tab first so new users choose a sport before My picks. */
+/** Always open Home first so every session starts with sport choice. */
 export const unstable_settings = {
   initialRouteName: 'home',
 };

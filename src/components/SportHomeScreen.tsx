@@ -30,7 +30,7 @@ function badgeLabel(kind: ReturnType<typeof sportHomeBadge>): string | null {
 
 export function SportHomeScreen() {
   const { session, isLoading: authLoading } = useAuth();
-  const { sport, setSport } = useSport();
+  const { sport, savedSport, setSport } = useSport();
   const { isReturning } = useReturningPlayer();
 
   const sortedOptions = useMemo(() => sortSportsForHome(SPORT_OPTIONS), []);
@@ -61,8 +61,8 @@ export function SportHomeScreen() {
         {sport
           ? 'You can switch sport anytime from here. Friend leagues are optional later.'
           : anyPicksOpen
-            ? 'Choose a sport below to get started — try one marked Pick now. You’ll join the overall pool automatically.'
-            : "Choose a sport below — you'll join the overall pool automatically. Friend leagues are optional later."}
+            ? 'Pick a sport below to open My picks. Try one marked Pick now — you’ll join the overall pool automatically.'
+            : "Pick a sport below to open My picks — you'll join the overall pool automatically. Friend leagues are optional later."}
       </Text>
 
       {sortedOptions.map((option) => {
@@ -71,6 +71,7 @@ export function SportHomeScreen() {
         const badge = !selectable && option.id === 'NBA' ? 'coming_soon' : sportHomeBadge(option);
         const badgeText = badgeLabel(badge);
         const isCurrent = sport === option.id;
+        const isSaved = !sport && savedSport === option.id;
         const picksOpen = selectable && isSportPicksOpen(option.id);
         return (
           <Pressable
@@ -83,7 +84,7 @@ export function SportHomeScreen() {
             }}
             style={({ pressed }) => [
               styles.card,
-              isCurrent && styles.cardActive,
+              (isCurrent || isSaved) && styles.cardActive,
               badge === 'pick_now' && styles.cardRecommended,
               unavailable && styles.cardLocked,
               pressed && selectable && styles.cardPressed,
@@ -109,7 +110,9 @@ export function SportHomeScreen() {
                   </Text>
                 </View>
               ) : (
-                <Text style={styles.selectHint}>{isCurrent ? 'Continue' : 'Select'}</Text>
+                <Text style={styles.selectHint}>
+                  {isCurrent ? 'Continue' : isSaved ? 'Select again' : 'Select'}
+                </Text>
               )}
             </View>
             <Text style={[styles.cardDesc, unavailable && styles.textMuted]}>

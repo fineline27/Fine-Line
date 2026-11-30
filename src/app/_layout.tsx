@@ -5,6 +5,7 @@ import { useEffect } from 'react';
 import { Platform } from 'react-native';
 
 import { AppErrorBoundary } from '../components/AppErrorBoundary';
+import { AuthPostLoginNavigation } from '../components/AuthPostLoginNavigation';
 import { SupabaseSetupScreen } from '../components/SupabaseSetupScreen';
 import { AuthProvider } from '../contexts/AuthContext';
 import { LeagueProvider } from '../contexts/LeagueContext';
@@ -36,6 +37,7 @@ export default function RootLayout() {
         <SportProvider>
           <LeagueProvider>
             <StatusBar style="light" />
+            <AuthPostLoginNavigation />
             <Stack
               screenOptions={{
                 headerShown: false,

@@ -37,7 +37,10 @@ export const SPORT_OPTIONS: SportOption[] = [
 const SPORT_STORAGE_KEY = '@fine_line/selected_sport';
 
 type SportContextValue = {
+  /** Active sport for this session — set only after Home selection. */
   sport: SportId | null;
+  /** Last sport from device storage (Home highlight only; not auto-applied on login). */
+  savedSport: SportId | null;
   isLoading: boolean;
   setSport: (sport: SportId) => Promise<void>;
   clearSport: () => Promise<void>;
@@ -48,6 +51,7 @@ const SportContext = createContext<SportContextValue | null>(null);
 export function SportProvider({ children }: { children: React.ReactNode }) {
   const { user } = useAuth();
   const [sport, setSportState] = useState<SportId | null>(null);
+  const [savedSport, setSavedSportState] = useState<SportId | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
@@ -57,6 +61,7 @@ export function SportProvider({ children }: { children: React.ReactNode }) {
       if (!user) {
         if (!cancelled) {
           setSportState(null);
+          setSavedSportState(null);
           setIsLoading(false);
         }
         return;
@@ -67,9 +72,14 @@ export function SportProvider({ children }: { children: React.ReactNode }) {
         const stored = await AsyncStorage.getItem(SPORT_STORAGE_KEY);
         const storedOption = SPORT_OPTIONS.find((o) => o.id === stored);
         if (!cancelled && storedOption?.available) {
-          setSportState(storedOption.id);
+          setSavedSportState(storedOption.id);
+        } else if (!cancelled) {
+          setSavedSportState(null);
         }
-        // No stored sport → stay null so Home is where users choose (do not auto-select).
+        // Never auto-apply storage on login — Home is always where sport is chosen for the session.
+        if (!cancelled) {
+          setSportState(null);
+        }
       } finally {
         if (!cancelled) {
           setIsLoading(false);
@@ -96,17 +106,19 @@ export function SportProvider({ children }: { children: React.ReactNode }) {
       }
     }
     await AsyncStorage.setItem(SPORT_STORAGE_KEY, next);
+    setSavedSportState(next);
     setSportState(next);
   }, []);
 
   const clearSport = useCallback(async () => {
     setSportState(null);
+    setSavedSportState(null);
     await AsyncStorage.removeItem(SPORT_STORAGE_KEY);
   }, []);
 
   const value = useMemo(
-    () => ({ sport, isLoading, setSport, clearSport }),
-    [sport, isLoading, setSport, clearSport],
+    () => ({ sport, savedSport, isLoading, setSport, clearSport }),
+    [sport, savedSport, isLoading, setSport, clearSport],
   );
 
   return <SportContext.Provider value={value}>{children}</SportContext.Provider>;
