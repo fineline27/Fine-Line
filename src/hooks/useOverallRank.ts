@@ -4,6 +4,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { useSport } from '../contexts/SportContext';
 import { fetchBonusBundleForSport, fetchSportPlayerMeta } from '../lib/sportLeaderboard';
 import { computeStandings } from '../lib/rankings';
+import { shouldAwardPickPoints } from '../lib/teamStatus';
 import { fetchAllPredictionsForSport } from '../lib/predictions';
 import type { Team } from '../types/team';
 
@@ -13,6 +14,9 @@ type RankState = {
   myScore: number;
   clinched: number;
   bonusScore: number;
+  overCount: number;
+  underCount: number;
+  awardPoints: boolean;
   loading: boolean;
 };
 
@@ -25,6 +29,9 @@ export function useOverallRank(teams: Team[]): RankState {
     myScore: 0,
     clinched: 0,
     bonusScore: 0,
+    overCount: 0,
+    underCount: 0,
+    awardPoints: true,
     loading: true,
   });
 
@@ -36,12 +43,16 @@ export function useOverallRank(teams: Team[]): RankState {
         myScore: 0,
         clinched: 0,
         bonusScore: 0,
+        overCount: 0,
+        underCount: 0,
+        awardPoints: true,
         loading: false,
       });
       return;
     }
 
     setState((s) => ({ ...s, loading: true }));
+    const awardPoints = shouldAwardPickPoints(sport, teams);
 
     try {
       const [predictions, bonusBundle, playerMeta] = await Promise.all([
@@ -57,7 +68,7 @@ export function useOverallRank(teams: Team[]): RankState {
         bonusBundle.questions.length > 0
           ? { questions: bonusBundle.questions, answers: bonusBundle.answers }
           : undefined;
-      const result = computeStandings(user.id, submittedPredictions, teams, bonus);
+      const result = computeStandings(user.id, submittedPredictions, teams, bonus, undefined, awardPoints);
       setState({ ...result, loading: false });
     } catch {
       setState({
@@ -66,6 +77,9 @@ export function useOverallRank(teams: Team[]): RankState {
         myScore: 0,
         clinched: 0,
         bonusScore: 0,
+        overCount: 0,
+        underCount: 0,
+        awardPoints: true,
         loading: false,
       });
     }

@@ -27,6 +27,7 @@ import {
   buildPlayerBonusPicks,
   buildPlayerOuPicks,
 } from '../lib/playerPickDetails';
+import { shouldAwardPickPoints } from '../lib/teamStatus';
 import { colors } from '../theme/colors';
 
 function parseMode(raw: string | string[] | undefined): OverallLeaderboardMode {
@@ -64,6 +65,7 @@ export default function OverallLeaderboardScreen() {
 
   const leaderboard = mode === 'stakes' ? stakesLeaderboard : classicLeaderboard;
   const isStakes = mode === 'stakes';
+  const awardPoints = sport ? shouldAwardPickPoints(sport, displayTeams) : true;
 
   if (!authLoading && !session) {
     return <Redirect href="/login" />;
@@ -88,9 +90,11 @@ export default function OverallLeaderboardScreen() {
         </Link>
         <Text style={styles.title}>Overall {sport ?? ''}</Text>
         <Text style={[styles.subtitle, isStakes && styles.subtitleStakes]}>
-          {isStakes
-            ? 'Stakes · win the full stake or lose the full stake (1–3 per team)'
-            : 'Classic · +1 for each correct O/U, bonus picks break ties'}
+          {awardPoints
+            ? isStakes
+              ? 'Stakes · win the full stake or lose the full stake (1–3 per team)'
+              : 'Classic · +1 for each correct O/U, bonus picks break ties'
+            : 'Season hasn’t started · list shows Over and Under selections only (no points yet)'}
         </Text>
         <View style={styles.modeRow}>
           <Pressable
@@ -135,8 +139,11 @@ export default function OverallLeaderboardScreen() {
           }
           ListHeaderComponent={
             <Text style={styles.listHint}>
-              Tap a player to expand their picks
-              {isStakes ? ' and stake sizes (×1–×3).' : ' and bonus tiebreakers where shown.'}
+              {awardPoints
+                ? `Tap a player to expand their picks${
+                    isStakes ? ' and stake sizes (×1–×3).' : ' and bonus tiebreakers where shown.'
+                  }`
+                : 'Tap a player to see their Over and Under selections.'}
             </Text>
           }
           renderItem={({ item }) => (

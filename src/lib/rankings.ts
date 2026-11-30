@@ -23,6 +23,28 @@ type UserTeamPick = {
   lockedOuLine?: number | null;
 };
 
+function countOverUnder(
+  teamPicks: Map<string, UserTeamPick> | undefined,
+  teamById: Map<string, Team>,
+): { overCount: number; underCount: number } {
+  if (!teamPicks) {
+    return { overCount: 0, underCount: 0 };
+  }
+  let overCount = 0;
+  let underCount = 0;
+  for (const [teamId, { side }] of teamPicks) {
+    if (!teamById.has(teamId)) {
+      continue;
+    }
+    if (side === 'over') {
+      overCount += 1;
+    } else {
+      underCount += 1;
+    }
+  }
+  return { overCount, underCount };
+}
+
 function indexPredictions(predictions: PredictionRow[]): Map<string, Map<string, UserTeamPick>> {
   const picksByUser = new Map<string, Map<string, UserTeamPick>>();
   for (const row of predictions) {
@@ -44,6 +66,9 @@ export type StandingsResult = {
   myScore: number;
   clinched: number;
   bonusScore: number;
+  overCount: number;
+  underCount: number;
+  awardPoints: boolean;
 };
 
 export type LeaderboardEntry = {
@@ -52,6 +77,9 @@ export type LeaderboardEntry = {
   score: number;
   bonusScore: number;
   clinched: number;
+  overCount: number;
+  underCount: number;
+  awardPoints: boolean;
   rank: number;
   picksSubmitted: boolean;
   isMe: boolean;
@@ -64,12 +92,28 @@ export function computeStandings(
   teams: Team[],
   bonus?: { questions: BonusQuestion[]; answers: BonusAnswerRow[] },
   onlyUserIds?: ReadonlySet<string>,
+  awardPoints = true,
 ): StandingsResult {
   const scopedPredictions = onlyUserIds
     ? predictions.filter((row) => onlyUserIds.has(row.user_id))
     : predictions;
   const teamById = new Map(teams.map((t) => [t.id, t]));
   const picksByUser = indexPredictions(scopedPredictions);
+
+  if (!awardPoints) {
+    const { overCount, underCount } = countOverUnder(picksByUser.get(userId), teamById);
+    const playerCount = onlyUserIds ? onlyUserIds.size : picksByUser.size;
+    return {
+      rank: null,
+      totalPlayers: playerCount,
+      myScore: 0,
+      clinched: 0,
+      bonusScore: 0,
+      overCount,
+      underCount,
+      awardPoints: false,
+    };
+  }
 
   const scores = new Map<string, number>();
   const clinched = new Map<string, number>();
@@ -111,12 +155,17 @@ export function computeStandings(
   const rankIndex = sorted.findIndex(([id]) => id === userId);
   const rank = rankIndex >= 0 ? rankIndex + 1 : null;
 
+  const myCounts = countOverUnder(picksByUser.get(userId), teamById);
+
   return {
     rank,
     totalPlayers: sorted.length,
     myScore,
     clinched: myClinched,
     bonusScore: myBonus,
+    overCount: myCounts.overCount,
+    underCount: myCounts.underCount,
+    awardPoints: true,
   };
 }
 
@@ -125,12 +174,29 @@ export function computeConfidenceStandings(
   predictions: PredictionRow[],
   teams: Team[],
   onlyUserIds?: ReadonlySet<string>,
+  awardPoints = true,
 ): Omit<StandingsResult, 'bonusScore'> & { bonusScore: 0 } {
   const scopedPredictions = onlyUserIds
     ? predictions.filter((row) => onlyUserIds.has(row.user_id))
     : predictions;
   const teamById = new Map(teams.map((t) => [t.id, t]));
   const picksByUser = indexPredictions(scopedPredictions);
+
+  if (!awardPoints) {
+    const { overCount, underCount } = countOverUnder(picksByUser.get(userId), teamById);
+    const playerCount = onlyUserIds ? onlyUserIds.size : picksByUser.size;
+    return {
+      rank: null,
+      totalPlayers: playerCount,
+      myScore: 0,
+      clinched: 0,
+      bonusScore: 0,
+      overCount,
+      underCount,
+      awardPoints: false,
+    };
+  }
+
   const scores = new Map<string, number>();
   const clinched = new Map<string, number>();
 
@@ -160,12 +226,17 @@ export function computeConfidenceStandings(
   const rankIndex = sorted.findIndex(([id]) => id === userId);
   const rank = rankIndex >= 0 ? rankIndex + 1 : null;
 
+  const myCounts = countOverUnder(picksByUser.get(userId), teamById);
+
   return {
     rank,
     totalPlayers: sorted.length,
     myScore,
     clinched: myClinched,
     bonusScore: 0,
+    overCount: myCounts.overCount,
+    underCount: myCounts.underCount,
+    awardPoints: true,
   };
 }
 
@@ -175,6 +246,7 @@ export function computeLeaderboard(
   teams: Team[],
   members: Array<{ user_id: string; display_name: string | null; picks_submitted_at: string | null }>,
   bonus?: { questions: BonusQuestion[]; answers: BonusAnswerRow[] },
+  awardPoints = true,
 ): LeaderboardEntry[] {
   const submittedMembers = members.filter((m) => m.picks_submitted_at);
   const submittedMemberIds = new Set(submittedMembers.map((m) => m.user_id));
@@ -184,9 +256,10 @@ export function computeLeaderboard(
 
   const scored = submittedMembers.map((member) => {
     const teamPicks = picksByUser.get(member.user_id);
+  const { overCount, underCount } = countOverUnder(teamPicks, teamById);
     let score = 0;
     let clinched = 0;
-    if (teamPicks) {
+    if (awardPoints && teamPicks) {
       for (const [teamId, { side, lockedOuLine }] of teamPicks) {
         const team = teamById.get(teamId);
         if (!team) {
@@ -199,40 +272,48 @@ export function computeLeaderboard(
         }
       }
     }
-    const bonusScore = bonusPointsForUser(
-      member.user_id,
-      bonus?.questions ?? [],
-      bonus?.answers ?? [],
-    );
+    const bonusScore = awardPoints
+      ? bonusPointsForUser(member.user_id, bonus?.questions ?? [], bonus?.answers ?? [])
+      : 0;
     return {
       userId: member.user_id,
       displayName: member.display_name?.trim() || 'Player',
       score,
       bonusScore,
       clinched,
+      overCount,
+      underCount,
+      awardPoints,
       rank: 0,
       picksSubmitted: true,
       isMe: member.user_id === currentUserId,
     };
   });
 
-  scored.sort(
-    (a, b) =>
-      b.score - a.score ||
-      b.bonusScore - a.bonusScore ||
-      b.clinched - a.clinched ||
-      a.displayName.localeCompare(b.displayName),
-  );
+  if (awardPoints) {
+    scored.sort(
+      (a, b) =>
+        b.score - a.score ||
+        b.bonusScore - a.bonusScore ||
+        b.clinched - a.clinched ||
+        a.displayName.localeCompare(b.displayName),
+    );
 
-  let lastScore: number | null = null;
-  let lastRank = 0;
-  scored.forEach((entry, index) => {
-    if (lastScore !== entry.score) {
-      lastRank = index + 1;
-      lastScore = entry.score;
-    }
-    entry.rank = lastRank;
-  });
+    let lastScore: number | null = null;
+    let lastRank = 0;
+    scored.forEach((entry, index) => {
+      if (lastScore !== entry.score) {
+        lastRank = index + 1;
+        lastScore = entry.score;
+      }
+      entry.rank = lastRank;
+    });
+  } else {
+    scored.sort((a, b) => a.displayName.localeCompare(b.displayName));
+    scored.forEach((entry) => {
+      entry.rank = 0;
+    });
+  }
 
   return scored;
 }
@@ -242,6 +323,7 @@ export function computeConfidenceLeaderboard(
   predictions: PredictionRow[],
   teams: Team[],
   members: Array<{ user_id: string; display_name: string | null; picks_submitted_at: string | null }>,
+  awardPoints = true,
 ): LeaderboardEntry[] {
   const submittedMembers = members.filter((m) => m.picks_submitted_at);
   const submittedMemberIds = new Set(submittedMembers.map((m) => m.user_id));
@@ -251,9 +333,10 @@ export function computeConfidenceLeaderboard(
 
   const scored = submittedMembers.map((member) => {
     const teamPicks = picksByUser.get(member.user_id);
+    const { overCount, underCount } = countOverUnder(teamPicks, teamById);
     let score = 0;
     let clinched = 0;
-    if (teamPicks) {
+    if (awardPoints && teamPicks) {
       for (const [teamId, { side, confidence, lockedOuLine }] of teamPicks) {
         const team = teamById.get(teamId);
         if (!team) {
@@ -272,28 +355,38 @@ export function computeConfidenceLeaderboard(
       score,
       bonusScore: 0,
       clinched,
+      overCount,
+      underCount,
+      awardPoints,
       rank: 0,
       picksSubmitted: true,
       isMe: member.user_id === currentUserId,
     };
   });
 
-  scored.sort(
-    (a, b) =>
-      b.score - a.score ||
-      b.clinched - a.clinched ||
-      a.displayName.localeCompare(b.displayName),
-  );
+  if (awardPoints) {
+    scored.sort(
+      (a, b) =>
+        b.score - a.score ||
+        b.clinched - a.clinched ||
+        a.displayName.localeCompare(b.displayName),
+    );
 
-  let lastScore: number | null = null;
-  let lastRank = 0;
-  scored.forEach((entry, index) => {
-    if (lastScore !== entry.score) {
-      lastRank = index + 1;
-      lastScore = entry.score;
-    }
-    entry.rank = lastRank;
-  });
+    let lastScore: number | null = null;
+    let lastRank = 0;
+    scored.forEach((entry, index) => {
+      if (lastScore !== entry.score) {
+        lastRank = index + 1;
+        lastScore = entry.score;
+      }
+      entry.rank = lastRank;
+    });
+  } else {
+    scored.sort((a, b) => a.displayName.localeCompare(b.displayName));
+    scored.forEach((entry) => {
+      entry.rank = 0;
+    });
+  }
 
   return scored;
 }

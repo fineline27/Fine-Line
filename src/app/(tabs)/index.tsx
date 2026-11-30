@@ -180,6 +180,9 @@ export default function StandingsScreen() {
         picksSubmitted={picksSubmitted}
         bonusScore={leagueRank.bonusScore}
         overallBonusScore={overallRank.bonusScore}
+        awardPoints={leagueRank.awardPoints}
+        pickOverCount={leagueRank.overCount}
+        pickUnderCount={leagueRank.underCount}
         isOpenPool={isOpenPoolInviteCode(activeLeague?.invite_code)}
       />
 

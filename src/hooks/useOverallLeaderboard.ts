@@ -10,6 +10,7 @@ import {
   type LeaderboardEntry,
 } from '../lib/rankings';
 import type { BonusAnswerRow, BonusQuestion } from '../types/bonus';
+import { shouldAwardPickPoints } from '../lib/teamStatus';
 import type { Team } from '../types/team';
 
 export type OverallLeaderboardMode = 'classic' | 'stakes';
@@ -52,6 +53,7 @@ export function useOverallLeaderboard(teams: Team[]) {
     }
 
     setState((s) => ({ ...s, loading: true, error: null }));
+    const awardPoints = shouldAwardPickPoints(sport, teams);
 
     try {
       const [predictions, playerMeta, bonusBundle] = await Promise.all([
@@ -75,12 +77,20 @@ export function useOverallLeaderboard(teams: Team[]) {
           ? { questions: bonusBundle.questions, answers: bonusBundle.answers }
           : undefined;
 
-      const classicLeaderboard = computeLeaderboard(user.id, predictions, teams, members, bonus);
+      const classicLeaderboard = computeLeaderboard(
+        user.id,
+        predictions,
+        teams,
+        members,
+        bonus,
+        awardPoints,
+      );
       const stakesLeaderboard = computeConfidenceLeaderboard(
         user.id,
         predictions,
         teams,
         members,
+        awardPoints,
       );
 
       setState({
