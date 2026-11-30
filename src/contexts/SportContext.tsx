@@ -37,9 +37,9 @@ export const SPORT_OPTIONS: SportOption[] = [
 const SPORT_STORAGE_KEY = '@fine_line/selected_sport';
 
 type SportContextValue = {
-  /** Active sport for this session — set only after Home selection. */
+  /** Active sport for picks and leagues (restored from storage when valid). */
   sport: SportId | null;
-  /** Last sport from device storage (Home highlight only; not auto-applied on login). */
+  /** Last saved sport for Home highlighting when nothing active yet. */
   savedSport: SportId | null;
   isLoading: boolean;
   setSport: (sport: SportId) => Promise<void>;
@@ -48,8 +48,25 @@ type SportContextValue = {
 
 const SportContext = createContext<SportContextValue | null>(null);
 
+async function resolveActiveSportFromStorage(stored: string | null): Promise<SportId | null> {
+  const storedOption = SPORT_OPTIONS.find((o) => o.id === stored);
+  if (!storedOption?.available) {
+    return null;
+  }
+  if (storedOption.id === 'NBA' && !(await fetchIsReturningPlayer())) {
+    return null;
+  }
+  return storedOption.id;
+}
+
+function resolveSavedSportHint(stored: string | null): SportId | null {
+  const storedOption = SPORT_OPTIONS.find((o) => o.id === stored);
+  return storedOption?.available ? storedOption.id : null;
+}
+
 export function SportProvider({ children }: { children: React.ReactNode }) {
   const { user } = useAuth();
+  const userId = user?.id ?? null;
   const [sport, setSportState] = useState<SportId | null>(null);
   const [savedSport, setSavedSportState] = useState<SportId | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -58,7 +75,7 @@ export function SportProvider({ children }: { children: React.ReactNode }) {
     let cancelled = false;
 
     async function load() {
-      if (!user) {
+      if (!userId) {
         if (!cancelled) {
           setSportState(null);
           setSavedSportState(null);
@@ -70,15 +87,11 @@ export function SportProvider({ children }: { children: React.ReactNode }) {
       setIsLoading(true);
       try {
         const stored = await AsyncStorage.getItem(SPORT_STORAGE_KEY);
-        const storedOption = SPORT_OPTIONS.find((o) => o.id === stored);
-        if (!cancelled && storedOption?.available) {
-          setSavedSportState(storedOption.id);
-        } else if (!cancelled) {
-          setSavedSportState(null);
-        }
-        // Never auto-apply storage on login — Home is always where sport is chosen for the session.
+        const hint = resolveSavedSportHint(stored);
+        const active = await resolveActiveSportFromStorage(stored);
         if (!cancelled) {
-          setSportState(null);
+          setSavedSportState(hint);
+          setSportState(active);
         }
       } finally {
         if (!cancelled) {
@@ -92,7 +105,7 @@ export function SportProvider({ children }: { children: React.ReactNode }) {
     return () => {
       cancelled = true;
     };
-  }, [user]);
+  }, [userId]);
 
   const setSport = useCallback(async (next: SportId) => {
     const option = SPORT_OPTIONS.find((o) => o.id === next);
