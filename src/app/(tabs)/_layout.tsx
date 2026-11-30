@@ -2,7 +2,7 @@ import { Tabs } from 'expo-router';
 
 import { colors } from '../../theme/colors';
 
-/** Always open Home first so every session starts with sport choice. */
+/** Default tab on first launch (Expo keeps the active tab while you navigate). */
 export const unstable_settings = {
   initialRouteName: 'home',
 };
