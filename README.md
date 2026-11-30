@@ -24,7 +24,9 @@ Set `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` (or legacy `SUPABASE_ANON_KEY`
 |------|-------------|
 | [`00-schema.sql`](supabase/00-schema.sql) | Once — creates all tables (teams, leagues, predictions, etc.) |
 | [`01-seed-30-nba-teams.sql`](supabase/01-seed-30-nba-teams.sql) | When you need all 30 NBA teams + RLS read access |
-| [`17-afl-setup.sql`](supabase/17-afl-setup.sql) | **AFL:** 18 clubs, `OPENAFL` pool, `join_open_afl_pool`, sport-aware pick lock, bonus questions |
+| [`AFL-SETUP.md`](supabase/AFL-SETUP.md) | **AFL:** run **3 small SQL files** (easier than one 240-line paste) |
+| [`17a-afl-teams.sql`](supabase/17a-afl-teams.sql) / [`17b`](supabase/17b-afl-season-lock-rls.sql) / [`17c`](supabase/17c-afl-open-pool.sql) | AFL setup steps 1–3 |
+| [`17-afl-setup.sql`](supabase/17-afl-setup.sql) | Same as 17a+17b+17c in one file (optional) |
 | [`update-ou-lines-afl-2026.sql`](supabase/update-ou-lines-afl-2026.sql) | Update **AFL** win-total O/U lines only (keeps records and picks) |
 | [`update-ou-lines-2026-27.sql`](supabase/update-ou-lines-2026-27.sql) | Update **2026–27** win-total O/U lines only (keeps records and picks) |
 | [`update-ou-lines-phi-por-gsw-phx-oct-2026.sql`](supabase/update-ou-lines-phi-por-gsw-phx-oct-2026.sql) | **Line moves:** PHI 49.5→50.5, POR 41.5→42.5, GSW 40.5→35.5, PHX 40.5→39.5 |

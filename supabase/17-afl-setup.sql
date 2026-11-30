@@ -1,5 +1,8 @@
 -- AFL: teams, overall pool (OPENAFL), auto-join RPC, sport-aware pick lock, bonus tiebreakers.
 -- Safe to re-run. Does not delete NBA teams.
+--
+-- Hard to copy this whole file in Supabase? Run three small files instead (see AFL-SETUP.md):
+--   17a-afl-teams.sql → 17b-afl-season-lock-rls.sql → 17c-afl-open-pool.sql
 
 grant select on public.teams to anon, authenticated;
 

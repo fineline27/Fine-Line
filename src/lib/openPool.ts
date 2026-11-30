@@ -53,7 +53,9 @@ export async function ensureOpenPoolMembership(sport: SportId): Promise<void> {
   } catch (err) {
     const message = getErrorMessage(err, 'Could not join overall pool');
     if (message.includes('No league found')) {
-      throw new Error(`Overall pool is not set up yet. Run supabase/17-afl-setup.sql for AFL. ${LEAGUE_POOL_FIX_HINT}`);
+      throw new Error(
+        `Overall pool is not set up yet. Run supabase/17a–17c (see AFL-SETUP.md) for AFL. ${LEAGUE_POOL_FIX_HINT}`,
+      );
     }
     if (message.includes('duplicate') || message.includes('23505')) {
       return;
