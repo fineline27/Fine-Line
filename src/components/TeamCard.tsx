@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { formatOuLine } from '../lib/formatOuLine';
 import { effectiveLockedOuLine, marketLineDiffersFromPickLock } from '../lib/ouLine';
 import { evaluatePick } from '../lib/pickScoring';
-import { getTeamStatus } from '../lib/teamStatus';
+import { getTeamStatus, seasonResultsStarted } from '../lib/teamStatus';
 import type { PickSide, Team } from '../types/team';
 import { colors } from '../theme/colors';
 import type { ConfidencePoints } from '../types/confidence';
@@ -55,6 +55,7 @@ export function TeamCard({
     marketLine: number;
   } | null>(null);
 
+  const trackingActive = seasonResultsStarted(team);
   const status = getTeamStatus(team);
   const pickEval = pick ? evaluatePick(team, pick, lockedOuLine) : null;
   const lineMoved = pick != null && marketLineDiffersFromPickLock(lockedOuLine, team, true);
@@ -96,7 +97,7 @@ export function TeamCard({
               </Text>
               <Text style={styles.seasonLockedStake}>{stakeLabel}</Text>
             </View>
-            {pickEval ? (
+            {pickEval && trackingActive ? (
               <View style={styles.seasonLockedStatusRow}>
                 <PickStatusBadge evaluation={pickEval} style={styles.seasonLockedStatusBadge} />
               </View>
@@ -251,10 +252,12 @@ export function TeamCard({
         </Pressable>
       ) : null}
 
-      <View style={styles.badgeRow}>
-        <StatusBadge status={status} />
-        {pickEval ? <PickStatusBadge evaluation={pickEval} /> : null}
-      </View>
+      {trackingActive && (status || pickEval) ? (
+        <View style={styles.badgeRow}>
+          {status ? <StatusBadge status={status} /> : null}
+          {pickEval ? <PickStatusBadge evaluation={pickEval} /> : null}
+        </View>
+      ) : null}
 
       <PickToggle selected={pick} disabled={picksLocked} onSelect={(side) => void requestPick(side)} />
       {pick && onConfidenceChange ? (
