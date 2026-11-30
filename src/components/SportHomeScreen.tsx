@@ -5,8 +5,10 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useAuth } from '../contexts/AuthContext';
 import { SPORT_OPTIONS, useSport } from '../contexts/SportContext';
+import { useReturningPlayer } from '../hooks/useReturningPlayer';
 import {
   isSportPicksOpen,
+  isSportSelectableOnHome,
   sortSportsForHome,
   sportHomeBadge,
   sportHomeDescription,
@@ -28,7 +30,8 @@ function badgeLabel(kind: ReturnType<typeof sportHomeBadge>): string | null {
 
 export function SportHomeScreen() {
   const { session, isLoading: authLoading } = useAuth();
-  const { sport, setSport } = useSport();
+  const { sport, savedSport, setSport } = useSport();
+  const { isReturning } = useReturningPlayer();
 
   const sortedOptions = useMemo(() => sortSportsForHome(SPORT_OPTIONS), []);
   const anyPicksOpen = useMemo(
@@ -55,32 +58,36 @@ export function SportHomeScreen() {
       <Text style={styles.title}>Home</Text>
       <Text style={styles.heading}>Choose a sport</Text>
       <Text style={styles.subtitle}>
-        {anyPicksOpen
-          ? 'New here? Start with a sport marked Pick now — you’ll join the overall pool automatically. Friend leagues are optional later.'
-          : 'Pick a sport — you&apos;ll join the overall pool automatically. Friend leagues are optional later.'}
+        {sport
+          ? 'You can switch sport anytime from here. Friend leagues are optional later.'
+          : anyPicksOpen
+            ? 'Pick a sport below to open My picks. Try one marked Pick now — you’ll join the overall pool automatically.'
+            : "Pick a sport below to open My picks — you'll join the overall pool automatically. Friend leagues are optional later."}
       </Text>
 
       {sortedOptions.map((option) => {
-        const unavailable = !option.available;
-        const badge = sportHomeBadge(option);
+        const selectable = isSportSelectableOnHome(option.id, isReturning);
+        const unavailable = !option.available || !selectable;
+        const badge = !selectable && option.id === 'NBA' ? 'coming_soon' : sportHomeBadge(option);
         const badgeText = badgeLabel(badge);
         const isCurrent = sport === option.id;
-        const picksOpen = option.available && isSportPicksOpen(option.id);
+        const isSaved = !sport && savedSport === option.id;
+        const picksOpen = selectable && isSportPicksOpen(option.id);
         return (
           <Pressable
             key={option.id}
             disabled={unavailable}
             onPress={() => {
-              if (option.available) {
+              if (selectable) {
                 void onSelectSport(option.id);
               }
             }}
             style={({ pressed }) => [
               styles.card,
-              isCurrent && styles.cardActive,
+              (isCurrent || isSaved) && styles.cardActive,
               badge === 'pick_now' && styles.cardRecommended,
               unavailable && styles.cardLocked,
-              pressed && option.available && styles.cardPressed,
+              pressed && selectable && styles.cardPressed,
             ]}
           >
             <View style={styles.cardRow}>
@@ -103,14 +110,16 @@ export function SportHomeScreen() {
                   </Text>
                 </View>
               ) : (
-                <Text style={styles.selectHint}>{isCurrent ? 'Continue' : 'Select'}</Text>
+                <Text style={styles.selectHint}>
+                  {isCurrent ? 'Continue' : isSaved ? 'Select again' : 'Select'}
+                </Text>
               )}
             </View>
             <Text style={[styles.cardDesc, unavailable && styles.textMuted]}>
-              {sportHomeDescription(option)}
+              {sportHomeDescription(option, isReturning)}
             </Text>
             {picksOpen && !isCurrent ? (
-              <Text style={styles.newUserHint}>Recommended for new players</Text>
+              <Text style={styles.newUserHint}>Picks open — new and returning players welcome</Text>
             ) : null}
           </Pressable>
         );
@@ -118,9 +127,11 @@ export function SportHomeScreen() {
 
       {sport ? (
         <Pressable onPress={() => router.replace('/')} style={styles.backToPicks}>
-          <Text style={styles.backToPicksText}>Go to My picks</Text>
+          <Text style={styles.backToPicksText}>Continue to My picks</Text>
         </Pressable>
-      ) : null}
+      ) : (
+        <Text style={styles.chooseHint}>Select a sport above to open My picks.</Text>
+      )}
     </SafeAreaView>
   );
 }
@@ -237,5 +248,12 @@ const styles = StyleSheet.create({
     color: colors.textSecondary,
     fontWeight: '600',
     fontSize: 15,
+  },
+  chooseHint: {
+    marginTop: 12,
+    textAlign: 'center',
+    color: colors.textMuted,
+    fontSize: 14,
+    fontWeight: '600',
   },
 });

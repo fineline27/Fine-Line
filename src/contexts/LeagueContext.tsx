@@ -7,7 +7,7 @@ import { getErrorMessage } from '../lib/errors';
 import { syncDisplayNameAcrossLeagues } from '../lib/leagueMembers';
 import { fetchMyLeagues } from '../lib/leagues';
 import { LEAGUE_POOL_FIX_HINT } from '../lib/leagueFixHint';
-import { ensureOpenPoolMembership, OPEN_POOL_INVITE } from '../lib/openPool';
+import { ensureAllOpenPoolMemberships, OPEN_POOL_INVITE } from '../lib/openPool';
 import type { SportId } from './SportContext';
 import type { League } from '../types/league';
 
@@ -44,13 +44,11 @@ export function LeagueProvider({ children }: { children: React.ReactNode }) {
     setIsLoading(true);
     setPoolError(null);
     try {
-      if (sport) {
-        try {
-          await ensureOpenPoolMembership(sport as SportId);
-          await syncDisplayNameAcrossLeagues().catch(() => undefined);
-        } catch (err) {
-          setPoolError(getErrorMessage(err, 'Could not join overall pool'));
-        }
+      try {
+        await ensureAllOpenPoolMemberships();
+        await syncDisplayNameAcrossLeagues().catch(() => undefined);
+      } catch (err) {
+        setPoolError(getErrorMessage(err, 'Could not join overall pool'));
       }
 
       const list = await fetchMyLeagues();

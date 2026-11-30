@@ -34,7 +34,7 @@ export default function LoginScreen() {
   const nativeCaptchaBlock = captchaRequired && Platform.OS !== 'web';
 
   if (!isLoading && session) {
-    return <Redirect href="/" />;
+    return <Redirect href="/home" />;
   }
 
   async function onSubmit() {

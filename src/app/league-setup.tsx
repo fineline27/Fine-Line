@@ -15,6 +15,8 @@ import { AppTopMenu } from '../components/AppTopMenu';
 import { useAuth } from '../contexts/AuthContext';
 import { useLeague } from '../contexts/LeagueContext';
 import { SPORT_OPTIONS, useSport } from '../contexts/SportContext';
+import { useReturningPlayer } from '../hooks/useReturningPlayer';
+import { isSportSelectableOnHome } from '../lib/sportAvailability';
 import { getErrorMessage } from '../lib/errors';
 import { LEAGUE_POOL_FIX_HINT } from '../lib/leagueFixHint';
 import { DeleteLeagueSection } from '../components/DeleteLeagueSection';
@@ -25,6 +27,7 @@ import { colors } from '../theme/colors';
 export default function LeagueSetupScreen() {
   const { session, user, isLoading: authLoading, signOut } = useAuth();
   const { sport, isLoading: sportLoading, setSport } = useSport();
+  const { isReturning } = useReturningPlayer();
   const { leagues, activeLeague, refreshLeagues, setActiveLeagueId } = useLeague();
   const [inviteCode, setInviteCode] = useState('');
   const [leagueName, setLeagueName] = useState('');
@@ -107,28 +110,31 @@ export default function LeagueSetupScreen() {
       </Text>
 
       <View style={styles.sportRow}>
-        {SPORT_OPTIONS.map((option) => (
-          <Pressable
-            key={option.id}
-            disabled={!option.available}
-            onPress={() => void setSport(option.id)}
-            style={[
-              styles.sportChip,
-              sport === option.id && styles.sportChipActive,
-              !option.available && styles.sportChipLocked,
-            ]}
-          >
-            <Text
+        {SPORT_OPTIONS.map((option) => {
+          const selectable = option.available && isSportSelectableOnHome(option.id, isReturning);
+          return (
+            <Pressable
+              key={option.id}
+              disabled={!selectable}
+              onPress={() => void setSport(option.id)}
               style={[
-                styles.sportChipText,
-                sport === option.id && styles.sportChipTextActive,
-                !option.available && styles.sportChipTextLocked,
+                styles.sportChip,
+                sport === option.id && styles.sportChipActive,
+                !selectable && styles.sportChipLocked,
               ]}
             >
-              {option.label}
-            </Text>
-          </Pressable>
-        ))}
+              <Text
+                style={[
+                  styles.sportChipText,
+                  sport === option.id && styles.sportChipTextActive,
+                  !selectable && styles.sportChipTextLocked,
+                ]}
+              >
+                {option.label}
+              </Text>
+            </Pressable>
+          );
+        })}
       </View>
 
       <View style={styles.section}>

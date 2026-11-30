@@ -28,6 +28,21 @@ const JOIN_OPEN_POOL_RPC: Partial<Record<SportId, string>> = {
   AFL: 'join_open_afl_pool',
 };
 
+/** Sports with a shared overall pool new and returning players should be enrolled in. */
+const OPEN_POOL_SPORTS: SportId[] = ['NBA', 'AFL'];
+
+/**
+ * Join every open overall pool for this account (NBA + AFL).
+ * Returning NBA-only players get OPENAFL membership when they switch sport or open My picks.
+ */
+export async function ensureAllOpenPoolMemberships(): Promise<void> {
+  const outcomes = await Promise.allSettled(OPEN_POOL_SPORTS.map((s) => ensureOpenPoolMembership(s)));
+  const failed = outcomes.filter((r): r is PromiseRejectedResult => r.status === 'rejected');
+  if (failed.length === outcomes.length) {
+    throw failed[0].reason;
+  }
+}
+
 /** Join the sport-wide overall pool so picks and overall rank work without creating a league. */
 export async function ensureOpenPoolMembership(sport: SportId): Promise<void> {
   const rpcName = JOIN_OPEN_POOL_RPC[sport];
