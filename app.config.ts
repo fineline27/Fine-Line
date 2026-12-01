@@ -37,7 +37,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     favicon: './assets/favicon.png',
     bundler: 'metro',
     description:
-      'Season-long sports picks. Predict NBA win totals, play in leagues with mates, and climb the live standings.',
+      'Free NBA and AFL win-total over/under picks. Season-long pools and private leagues with live standings.',
     themeColor: '#0b0f14',
   },
   plugins: ['expo-router'],

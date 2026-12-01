@@ -2,10 +2,19 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const DEFAULT_SITE_URL = 'https://finelinesports.vercel.app';
-const SITE_NAME = 'Fine Line';
-const PAGE_TITLE = 'Fine Line — NBA Win Total O/U Picks & Leagues';
-const SITE_DESCRIPTION =
-  'Free season-long NBA win total picks. Choose OVER or UNDER on all 30 teams, create a league with mates, and track live standings.';
+
+/** @type {import('../src/content/site-seo.json')} */
+const seo = JSON.parse(
+  fs.readFileSync(
+    path.join(process.cwd(), 'src/content/site-seo.json'),
+    'utf8',
+  ),
+);
+
+const SITE_NAME = seo.siteName;
+const PAGE_TITLE = seo.pageTitle;
+const SITE_DESCRIPTION = seo.description;
+const KEYWORDS_CSV = seo.keywords.join(', ');
 
 /** Public routes worth indexing (SPA; each serves index.html). */
 const SITEMAP_PATHS = ['/', '/login', '/sign-up', '/privacy', '/terms'];
@@ -81,7 +90,8 @@ function writeSitemapXml(distDir, siteUrl) {
   const lastmod = new Date().toISOString().slice(0, 10);
   const urls = SITEMAP_PATHS.map((p) => {
     const loc = p === '/' ? `${siteUrl}/` : `${siteUrl}${p}`;
-    const priority = p === '/' || p === '/login' ? '1.0' : '0.6';
+    const priority =
+      p === '/' || p === '/login' ? '1.0' : p === '/sign-up' ? '0.8' : '0.6';
     return `  <url>
     <loc>${loc}</loc>
     <lastmod>${lastmod}</lastmod>
@@ -96,6 +106,58 @@ ${urls}
 </urlset>
 `;
   fs.writeFileSync(path.join(distDir, 'sitemap.xml'), body);
+}
+
+function buildStructuredData(siteUrl) {
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'WebSite',
+        name: SITE_NAME,
+        url: `${siteUrl}/`,
+        description: SITE_DESCRIPTION,
+        inLanguage: 'en',
+      },
+      {
+        '@type': 'WebApplication',
+        name: SITE_NAME,
+        url: `${siteUrl}/login`,
+        description: SITE_DESCRIPTION,
+        applicationCategory: 'GameApplication',
+        operatingSystem: 'Web',
+        browserRequirements: 'Requires JavaScript',
+        offers: {
+          '@type': 'Offer',
+          price: '0',
+          priceCurrency: 'USD',
+        },
+        featureList: [
+          'NBA win total over/under picks',
+          'AFL win total over/under picks',
+          'Private leagues and open pools',
+          'Live season standings',
+        ],
+      },
+    ],
+  };
+}
+
+function buildNoscriptHtml(siteUrl) {
+  const sections = (seo.noscriptSections ?? [])
+    .map(
+      (section) =>
+        `      <h2>${escapeHtml(section.heading)}</h2>
+      <p>${escapeHtml(section.body)}</p>`,
+    )
+    .join('\n');
+
+  return `<noscript>
+      <h1>${escapeHtml(SITE_NAME)} — ${escapeHtml(seo.noscriptSections?.[0]?.heading ?? PAGE_TITLE)}</h1>
+      <p>${escapeHtml(SITE_DESCRIPTION)}</p>
+${sections}
+      <p><a href="${siteUrl}/login">Sign in or create a free account</a> · <a href="${siteUrl}/sign-up">Sign up</a></p>
+    </noscript>`;
 }
 
 const distDir = path.join(process.cwd(), 'dist');
@@ -118,9 +180,24 @@ let html = fs.readFileSync(indexPath, 'utf8');
 
 html = html.replace(/<title>[^<]*<\/title>/i, `<title>${escapeHtml(PAGE_TITLE)}</title>`);
 
+function stripPriorSeoTags(html) {
+  return html
+    .replace(/<meta name="description"[^>]*\/?>\s*/gi, '')
+    .replace(/<meta name="keywords"[^>]*\/>\s*/gi, '')
+    .replace(/<meta property="og:[^"]+"[^>]*\/>\s*/gi, '')
+    .replace(/<meta name="twitter:[^"]+"[^>]*\/>\s*/gi, '')
+    .replace(/<meta name="robots"[^>]*\/>\s*/gi, '')
+    .replace(/<link rel="canonical"[^>]*\/>\s*/gi, '')
+    .replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>\s*/gi, '')
+    .replace(/<meta name="google-site-verification"[^>]*\/>\s*/gi, '');
+}
+
+html = stripPriorSeoTags(html);
+
 const seoTags = [
   `<meta name="description" content="${escapeHtml(SITE_DESCRIPTION)}" />`,
-  `<meta name="robots" content="index, follow" />`,
+  `<meta name="keywords" content="${escapeHtml(KEYWORDS_CSV)}" />`,
+  `<meta name="robots" content="index, follow, max-image-preview:large" />`,
   `<link rel="canonical" href="${siteUrl}/" />`,
   ...(googleVerification
     ? [
@@ -139,54 +216,12 @@ const seoTags = [
   `<meta name="twitter:title" content="${escapeHtml(PAGE_TITLE)}" />`,
   `<meta name="twitter:description" content="${escapeHtml(SITE_DESCRIPTION)}" />`,
   `<meta name="twitter:image" content="${ogImageUrl}" />`,
-  `<script type="application/ld+json">${JSON.stringify({
-    '@context': 'https://schema.org',
-    '@type': 'WebSite',
-    name: SITE_NAME,
-    url: `${siteUrl}/`,
-    description: SITE_DESCRIPTION,
-  })}</script>`,
+  `<script type="application/ld+json">${JSON.stringify(buildStructuredData(siteUrl))}</script>`,
 ].join('\n    ');
-
-if (html.includes('property="og:image"')) {
-  html = html.replace(
-    /<meta name="description"[^>]*\/>\s*/gi,
-    '',
-  );
-  html = html.replace(
-    /<meta property="og:[^"]+"[^>]*\/>\s*/gi,
-    '',
-  );
-  html = html.replace(
-    /<meta name="twitter:[^"]+"[^>]*\/>\s*/gi,
-    '',
-  );
-  html = html.replace(
-    /<meta name="robots"[^>]*\/>\s*/gi,
-    '',
-  );
-  html = html.replace(
-    /<link rel="canonical"[^>]*\/>\s*/gi,
-    '',
-  );
-  html = html.replace(
-    /<script type="application\/ld\+json">[\s\S]*?<\/script>\s*/gi,
-    '',
-  );
-  html = html.replace(
-    /<meta name="google-site-verification"[^>]*\/>\s*/gi,
-    '',
-  );
-}
 
 html = html.replace('</head>', `    ${seoTags}\n  </head>`);
 
-const noscriptHtml = `<noscript>
-      <h1>${escapeHtml(SITE_NAME)}</h1>
-      <p>${escapeHtml(SITE_DESCRIPTION)}</p>
-      <p><a href="${siteUrl}/login">Sign in or create a free account</a></p>
-    </noscript>`;
-html = html.replace(/<noscript>[\s\S]*?<\/noscript>/i, noscriptHtml);
+html = html.replace(/<noscript>[\s\S]*?<\/noscript>/i, buildNoscriptHtml(siteUrl));
 
 fs.writeFileSync(indexPath, html);
 console.log(

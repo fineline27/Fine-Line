@@ -1,5 +1,6 @@
 import { Platform, StyleSheet, Text, View } from 'react-native';
 
+import { SITE_SEO } from '../lib/siteSeo';
 import { colors } from '../theme/colors';
 
 const FEATURES = [
@@ -29,6 +30,13 @@ export function AuthLandingHero() {
           </View>
         </View>
       </View>
+
+      <Text
+        style={styles.seoIntro}
+        accessibilityRole={Platform.OS === 'web' ? 'text' : undefined}
+      >
+        {SITE_SEO.landingIntro}
+      </Text>
 
       <Text style={styles.headline}>
         Predict results and play against your mates.{' '}
@@ -140,6 +148,14 @@ const styles = StyleSheet.create({
     letterSpacing: -3,
     lineHeight: brandSize * 0.92,
     marginBottom: 16,
+  },
+  seoIntro: {
+    color: colors.textMuted,
+    fontSize: Platform.select({ web: 15, default: 14 }) ?? 14,
+    lineHeight: Platform.select({ web: 22, default: 20 }) ?? 20,
+    fontWeight: '500',
+    maxWidth: 560,
+    marginBottom: 12,
   },
   headline: {
     color: colors.textSecondary,

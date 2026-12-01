@@ -1,0 +1,29 @@
+{
+  "siteName": "Fine Line",
+  "pageTitle": "Fine Line — NBA & AFL Win Total O/U Picks, Pools & Leagues",
+  "description": "Free NBA and AFL win-total over/under picks. Pick OVER or UNDER on every team, start a season-long pool or league with mates, and track live standings.",
+  "keywords": [
+    "NBA win total picks",
+    "NBA over under picks",
+    "NBA win totals game",
+    "AFL win total picks",
+    "AFL over under",
+    "win total O/U",
+    "season-long sports pool",
+    "sports picks league",
+    "NBA picks with friends",
+    "AFL footy pool",
+    "free sports prediction game"
+  ],
+  "noscriptSections": [
+    {
+      "heading": "Free NBA & AFL win-total over/under game",
+      "body": "Fine Line is a free season-long sports picks app. Call OVER or UNDER on each club's win-total line for the NBA (all 30 teams) or AFL, submit your card, and compete in private leagues or the open pool."
+    },
+    {
+      "heading": "Leagues, standings, and bragging rights",
+      "body": "Create a league with mates, compare picks on the board after lock, and climb live standings as wins and losses update through the season."
+    }
+  ],
+  "landingIntro": "Free NBA and AFL win-total over/under picks — season-long pools and private leagues with live standings."
+}
