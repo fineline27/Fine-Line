@@ -267,7 +267,7 @@ The web build adds **`robots.txt`**, **`sitemap.xml`**, and SEO meta tags (title
 5. **URL inspection** → paste `https://finelinesports.vercel.app/` → **Request indexing** (do the same for `/login` if you want).
 6. Wait **days to a few weeks** for first results. Ranking for competitive terms (e.g. “NBA picks”) takes content and links; you will show up sooner for **“Fine Line” + your domain** once indexed.
 
-**Help ranking:** link to the site from social bios, Reddit posts, league group chats; keep **`/privacy`** and **`/terms`** live (trust signals). Optional later: a custom domain and a short “About” blurb on the login page with plain HTML text (Google reads JS, but clear copy still helps).
+**Help ranking:** link to the site from social bios, Reddit posts, league group chats; keep **`/privacy`** and **`/terms`** live (trust signals). Edit **`src/content/site-seo.json`** (title, description, keywords, landing copy) before deploy — `npm run build:web` injects that into `dist/index.html`, `robots.txt`, and `sitemap.xml`.
 
 ---
 
