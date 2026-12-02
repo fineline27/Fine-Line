@@ -29,7 +29,7 @@ export function BonusPickCard({
 }: Props) {
   const isChampion =
     question.question_key === 'nba_champion' || question.question_key === 'afl_premier';
-  const playerOptions = getBonusPlayerOptions(sport);
+  const playerOptions = getBonusPlayerOptions(sport, question.question_key);
   const allowCustomPlayer = allowCustomBonusPlayerName(sport);
   const sortedTeams = [...teams].sort((a, b) => a.name.localeCompare(b.name));
 
@@ -56,7 +56,11 @@ export function BonusPickCard({
   return (
     <View style={styles.card}>
       <Text style={styles.question}>{question.question_text}</Text>
-      <Text style={styles.subtitle}>Tiebreaker · 1 pt when result is set</Text>
+      <Text style={styles.subtitle}>
+        {question.question_key === 'afl_rising_star'
+          ? 'Tiebreaker · 2026 draftees + 2025 second-year players · 1 pt when result is set'
+          : 'Tiebreaker · 1 pt when result is set'}
+      </Text>
 
       {isChampion ? (
         <ScrollView

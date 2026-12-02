@@ -1,18 +1,34 @@
 #!/usr/bin/env node
 /**
- * Refreshes src/data/afl-players.json from AFL.com.au squad API (ESPN AFL rosters are often empty).
+ * Refreshes AFL player suggestion lists from AFL.com.au squads plus curated draft classes.
  */
-import { writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const outPath = join(root, 'src/data/afl-players.json');
+const risingStarOutPath = join(root, 'src/data/afl-rising-star-candidates.json');
+const nationalDraft2026Path = join(root, 'src/data/afl-national-draft-2026.json');
+const nationalDraft2025Path = join(root, 'src/data/afl-national-draft-2025.json');
 const AFL_API = 'https://aflapi.afl.com.au/afl/v2';
 const USER_AGENT = 'FineLinePlayerRefresh/1.0 (https://github.com/fineline27/Fine-Line)';
 const DEFAULT_SQUAD_YEAR = '2027';
 
-const all = [];
+const squadNames = [];
+
+function readNameList(path) {
+  try {
+    const raw = JSON.parse(readFileSync(path, 'utf8'));
+    return Array.isArray(raw) ? raw.filter((n) => typeof n === 'string' && n.trim()) : [];
+  } catch {
+    return [];
+  }
+}
+
+function mergeSorted(names) {
+  return [...new Set(names)].sort((a, b) => a.localeCompare(b));
+}
 
 async function aflGet(path, params = {}) {
   const url = new URL(`${AFL_API}/${path}`);
@@ -95,13 +111,36 @@ async function loadSquad(teamId, compSeasonId) {
   for (const row of json.squad?.players ?? []) {
     const name = playerLabel(row);
     if (name) {
-      all.push(name);
+      squadNames.push(name);
     }
   }
 }
 
-const targetYear =
-  process.env.AFL_SQUAD_YEAR?.trim() || DEFAULT_SQUAD_YEAR;
+/** Optional slow sync of prior draft year from the player index (run with AFL_REFRESH_DRAFT_API=1). */
+async function syncDraftYearToFile(draftYear, outFile) {
+  const found = [];
+  for (let page = 0; page < 900; page += 1) {
+    const json = await aflGet('players', { pageSize: 100, page });
+    for (const p of json.players ?? []) {
+      if (String(p.draftYear ?? '') === String(draftYear)) {
+        const name = playerLabel(p);
+        if (name) {
+          found.push(name);
+        }
+      }
+    }
+    const numPages = json.meta?.pagination?.numPages;
+    if (typeof numPages === 'number' && page + 1 >= numPages) {
+      break;
+    }
+  }
+  if (found.length > 0) {
+    writeFileSync(outFile, `${JSON.stringify(mergeSorted(found), null, 2)}\n`);
+    console.log(`Updated ${found.length} names in ${outFile}`);
+  }
+}
+
+const targetYear = process.env.AFL_SQUAD_YEAR?.trim() || DEFAULT_SQUAD_YEAR;
 const { id: compSeasonId, name: compSeasonName } = await resolveCompSeasonId(targetYear);
 console.log(`Using ${compSeasonName} (compSeasonId ${compSeasonId})`);
 
@@ -121,11 +160,24 @@ for (const team of menTeams) {
   }
 }
 
-const unique = [...new Set(all)].sort((a, b) => a.localeCompare(b));
-if (unique.length === 0) {
+if (process.env.AFL_REFRESH_DRAFT_API === '1') {
+  console.log('Syncing AFL player index draft years (slow)…');
+  await syncDraftYearToFile(2025, nationalDraft2025Path);
+  await syncDraftYearToFile(2026, nationalDraft2026Path);
+}
+
+const nationalDraft2026 = readNameList(nationalDraft2026Path);
+const nationalDraft2025 = readNameList(nationalDraft2025Path);
+
+const allPlayers = mergeSorted([...squadNames, ...nationalDraft2026]);
+if (allPlayers.length === 0) {
   console.log('No squad data — keeping existing src/data/afl-players.json');
   process.exit(0);
 }
 
-writeFileSync(outPath, `${JSON.stringify(unique, null, 2)}\n`);
-console.log(`Wrote ${unique.length} players to ${outPath}`);
+const risingStar = mergeSorted([...nationalDraft2026, ...nationalDraft2025]);
+
+writeFileSync(outPath, `${JSON.stringify(allPlayers, null, 2)}\n`);
+writeFileSync(risingStarOutPath, `${JSON.stringify(risingStar, null, 2)}\n`);
+console.log(`Wrote ${allPlayers.length} players to ${outPath}`);
+console.log(`Wrote ${risingStar.length} rising-star candidates to ${risingStarOutPath}`);
