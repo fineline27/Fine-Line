@@ -88,7 +88,11 @@ If login works on localhost but **not** on Vercel, 99% of the time this list is 
 The app does **not** auto-sync NBA scores. After games:
 
 - **Table Editor** → `teams` → edit `current_wins` / `current_losses`, **or**
-- SQL: run [`supabase/update-team-records-dec-14-2026.sql`](supabase/update-team-records-dec-14-2026.sql) for the latest full-board snapshot, **or** patch one team: `update public.teams set current_wins = 10, current_losses = 5 where abbreviation = 'BOS';`
+- **SQL (recommended):** open the latest snapshot on GitHub, copy the whole file, paste into Supabase **SQL Editor** → **Run**:
+  - View: [update-team-records-dec-14-2026.sql](https://github.com/fineline27/Fine-Line/blob/main/supabase/update-team-records-dec-14-2026.sql)
+  - Raw (select all → copy): <https://raw.githubusercontent.com/fineline27/Fine-Line/main/supabase/update-team-records-dec-14-2026.sql>
+  - In the repo clone: `supabase/update-team-records-dec-14-2026.sql`
+- Patch one team: `update public.teams set current_wins = 10, current_losses = 5 where abbreviation = 'BOS';`
 
 Users **pull to refresh** on My picks (or reload the browser) to see new colors and standings.
 
