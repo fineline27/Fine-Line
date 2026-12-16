@@ -3,21 +3,20 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { colors } from '../theme/colors';
 
-export function PicksGuestAuthBanner() {
+/** Compact CTA above the team list — keeps picks visible without a full auth wall. */
+export function PicksGuestAuthStrip() {
   return (
     <View style={styles.wrap}>
-      <Text style={styles.title}>Sign in to make your picks</Text>
-      <Text style={styles.body}>
-        Browse teams and lines below. Create a free account to lock OVER / UNDER picks and join the
-        overall pool.
+      <Text style={styles.text} numberOfLines={2}>
+        Tap OVER / UNDER on any team after you sign in — browse the full card below.
       </Text>
       <View style={styles.actions}>
-        <Link href="/sign-up" asChild>
+        <Link href="/home?auth=sign-up" asChild>
           <Pressable style={styles.primary}>
             <Text style={styles.primaryText}>Sign up</Text>
           </Pressable>
         </Link>
-        <Link href="/login" asChild>
+        <Link href="/home?auth=sign-in" asChild>
           <Pressable style={styles.secondary}>
             <Text style={styles.secondaryText}>Log in</Text>
           </Pressable>
@@ -29,34 +28,29 @@ export function PicksGuestAuthBanner() {
 
 const styles = StyleSheet.create({
   wrap: {
-    marginTop: 12,
-    backgroundColor: colors.surfaceElevated,
+    marginBottom: 12,
+    paddingVertical: 10,
+    paddingHorizontal: 12,
+    backgroundColor: colors.surface,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: colors.accent,
-    padding: 14,
+    borderColor: colors.border,
+    gap: 10,
   },
-  title: {
-    color: colors.textPrimary,
-    fontSize: 15,
-    fontWeight: '800',
-  },
-  body: {
+  text: {
     color: colors.textSecondary,
     fontSize: 13,
     lineHeight: 18,
-    marginTop: 6,
   },
   actions: {
     flexDirection: 'row',
-    gap: 10,
-    marginTop: 12,
+    gap: 8,
   },
   primary: {
     flex: 1,
     backgroundColor: colors.accent,
     borderRadius: 10,
-    paddingVertical: 10,
+    paddingVertical: 9,
     alignItems: 'center',
   },
   primaryText: {
@@ -67,11 +61,11 @@ const styles = StyleSheet.create({
   secondary: {
     flex: 1,
     borderRadius: 10,
-    paddingVertical: 10,
+    paddingVertical: 9,
     alignItems: 'center',
     borderWidth: 1,
     borderColor: colors.border,
-    backgroundColor: colors.surface,
+    backgroundColor: colors.surfaceElevated,
   },
   secondaryText: {
     color: colors.textPrimary,

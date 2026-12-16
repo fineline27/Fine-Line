@@ -17,7 +17,7 @@ const SITE_DESCRIPTION = seo.description;
 const KEYWORDS_CSV = seo.keywords.join(', ');
 
 /** Public routes worth indexing (SPA; each serves index.html). */
-const SITEMAP_PATHS = ['/', '/login', '/sign-up', '/privacy', '/terms'];
+const SITEMAP_PATHS = ['/', '/home', '/login', '/sign-up', '/privacy', '/terms'];
 
 function getSiteUrl() {
   const fromEnv =
@@ -91,7 +91,11 @@ function writeSitemapXml(distDir, siteUrl) {
   const urls = SITEMAP_PATHS.map((p) => {
     const loc = p === '/' ? `${siteUrl}/` : `${siteUrl}${p}`;
     const priority =
-      p === '/' || p === '/login' ? '1.0' : p === '/sign-up' ? '0.8' : '0.6';
+      p === '/' || p === '/home' || p === '/login'
+        ? '1.0'
+        : p === '/sign-up'
+          ? '0.8'
+          : '0.6';
     return `  <url>
     <loc>${loc}</loc>
     <lastmod>${lastmod}</lastmod>

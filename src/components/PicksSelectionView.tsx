@@ -17,6 +17,7 @@ import { BonusPickCard } from './BonusPickCard';
 import { CollapsiblePanel } from './CollapsiblePanel';
 import { LeagueHeader } from './LeagueHeader';
 import { OverallFormatsGuide } from './OverallFormatsGuide';
+import { PicksGuestAuthStrip } from './PicksGuestAuthStrip';
 import { TeamCard } from './TeamCard';
 import { useAuth } from '../contexts/AuthContext';
 import { useLeague } from '../contexts/LeagueContext';
@@ -261,6 +262,7 @@ export function PicksSelectionView({
       }}
       ListHeaderComponent={
         <>
+          {!selectionEnabled ? <PicksGuestAuthStrip /> : null}
           <OverallFormatsGuide compact defaultExpanded={false} />
           {sport === 'AFL' && !seasonLocked ? (
             <AflLineGuidePanel lockAtLabel={lockAtLabel} countdownLabel={countdownLabel} />

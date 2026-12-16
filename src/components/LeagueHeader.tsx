@@ -2,7 +2,6 @@ import { router } from 'expo-router';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { AppTopMenu, type AppTopMenuActive } from './AppTopMenu';
-import { PicksGuestAuthBanner } from './PicksGuestAuthBanner';
 import { SportSwitcher } from './SportSwitcher';
 import { formatColors } from '../content/overallFormats';
 import { formatOverUnderSelections } from '../lib/pickSelectionSummary';
@@ -94,7 +93,11 @@ export function LeagueHeader({
           </Text>
           <SportSwitcher navigateToPicks={navigateSportToPicks} />
 
-          {guestPreview ? <PicksGuestAuthBanner /> : null}
+          {guestPreview ? (
+            <Text style={styles.guestPreviewHint}>
+              Preview mode · sign up to lock picks and join the overall pool
+            </Text>
+          ) : null}
 
           {!guestPreview ? (
           <View style={styles.statsStrip}>
@@ -184,6 +187,13 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontWeight: '500',
     marginTop: 2,
+  },
+  guestPreviewHint: {
+    color: colors.textMuted,
+    fontSize: 12,
+    fontWeight: '600',
+    marginTop: 8,
+    lineHeight: 17,
   },
   statsStrip: {
     flexDirection: 'row',

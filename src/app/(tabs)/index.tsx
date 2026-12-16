@@ -7,7 +7,7 @@ export default function StandingsScreen() {
   const { session, isLoading: authLoading } = useAuth();
 
   if (!authLoading && !session) {
-    return <Redirect href="/login" />;
+    return <Redirect href="/home" />;
   }
 
   return (
