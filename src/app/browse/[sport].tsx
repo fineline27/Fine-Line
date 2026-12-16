@@ -1,4 +1,4 @@
-import { Redirect, router, useLocalSearchParams } from 'expo-router';
+import { Redirect, router, useLocalSearchParams, usePathname } from 'expo-router';
 import { useCallback, useEffect } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
@@ -8,6 +8,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import { useSport } from '../../contexts/SportContext';
 import { useReturningPlayer } from '../../hooks/useReturningPlayer';
 import { parseSportRouteParam } from '../../lib/parseSportRouteParam';
+import { useWebDocumentSeo } from '../../lib/useWebDocumentSeo';
 import { colors } from '../../theme/colors';
 
 function parseAuthParam(value: string | string[] | undefined): 'sign-in' | 'sign-up' | null {
@@ -19,6 +20,8 @@ function parseAuthParam(value: string | string[] | undefined): 'sign-in' | 'sign
 }
 
 export default function BrowseSportScreen() {
+  const pathname = usePathname();
+  useWebDocumentSeo(pathname ?? '');
   const { sport: sportParam, auth } = useLocalSearchParams<{
     sport: string;
     auth?: string | string[];

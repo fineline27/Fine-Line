@@ -122,42 +122,69 @@ ${urls}
 }
 
 function buildStructuredData(siteUrl) {
+  const graph = [
+    {
+      '@type': 'Organization',
+      name: SITE_NAME,
+      url: `${siteUrl}/`,
+    },
+    {
+      '@type': 'WebSite',
+      name: SITE_NAME,
+      url: `${siteUrl}/`,
+      description: SITE_DESCRIPTION,
+      inLanguage: 'en',
+      publisher: { '@type': 'Organization', name: SITE_NAME },
+    },
+    {
+      '@type': 'WebApplication',
+      name: SITE_NAME,
+      url: `${siteUrl}/home`,
+      description: SITE_DESCRIPTION,
+      applicationCategory: 'GameApplication',
+      operatingSystem: 'Web',
+      browserRequirements: 'Requires JavaScript',
+      offers: {
+        '@type': 'Offer',
+        price: '0',
+        priceCurrency: 'USD',
+      },
+      featureList: [
+        'NBA win total over/under picks',
+        'AFL win total over/under picks',
+        'Private leagues and open pools',
+        'Live season standings',
+      ],
+    },
+  ];
+
+  const faq = seo.faq ?? [];
+  if (faq.length > 0) {
+    graph.push({
+      '@type': 'FAQPage',
+      mainEntity: faq.map((item) => ({
+        '@type': 'Question',
+        name: item.question,
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: item.answer,
+        },
+      })),
+    });
+  }
+
   return {
     '@context': 'https://schema.org',
-    '@graph': [
-      {
-        '@type': 'WebSite',
-        name: SITE_NAME,
-        url: `${siteUrl}/`,
-        description: SITE_DESCRIPTION,
-        inLanguage: 'en',
-      },
-      {
-        '@type': 'WebApplication',
-        name: SITE_NAME,
-        url: `${siteUrl}/login`,
-        description: SITE_DESCRIPTION,
-        applicationCategory: 'GameApplication',
-        operatingSystem: 'Web',
-        browserRequirements: 'Requires JavaScript',
-        offers: {
-          '@type': 'Offer',
-          price: '0',
-          priceCurrency: 'USD',
-        },
-        featureList: [
-          'NBA win total over/under picks',
-          'AFL win total over/under picks',
-          'Private leagues and open pools',
-          'Live season standings',
-        ],
-      },
-    ],
+    '@graph': graph,
   };
 }
 
 function buildNoscriptHtml(siteUrl) {
-  const sections = (seo.noscriptSections ?? [])
+  const merged = [
+    ...(seo.noscriptSections ?? []),
+    ...(seo.landingSections ?? []),
+  ];
+  const sections = merged
     .map(
       (section) =>
         `      <h2>${escapeHtml(section.heading)}</h2>

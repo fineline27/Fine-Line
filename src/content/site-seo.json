@@ -6,14 +6,33 @@
     "NBA win total picks",
     "NBA over under picks",
     "NBA win totals game",
+    "NBA season win total pool",
     "AFL win total picks",
     "AFL over under",
+    "AFL win totals",
     "win total O/U",
+    "over under win totals",
     "season-long sports pool",
     "sports picks league",
     "NBA picks with friends",
     "AFL footy pool",
-    "free sports prediction game"
+    "free sports prediction game",
+    "win total prediction pool"
+  ],
+  "homePreviewBlurb": "Preview each club's win-total line for NBA or AFL, then sign up free to lock OVER or UNDER and join the open pool or a private league.",
+  "landingSections": [
+    {
+      "heading": "NBA & AFL win-total over/under picks",
+      "body": "Fine Line is a free season-long sports picks game. For each NBA team (30 franchises) or AFL club, you call OVER or UNDER on the published season win-total line — the same kind of number you see from bookmakers and preview magazines before the year starts."
+    },
+    {
+      "heading": "Pools, leagues, and live standings",
+      "body": "Play solo in the open pool or create a private league with mates. After picks lock, compare cards on the board and climb live standings as real wins and losses stack up through the season. Classic scoring awards one point per correct pick; Stakes adds higher risk and reward on tougher lines."
+    },
+    {
+      "heading": "Who Fine Line is for",
+      "body": "If you argue about win totals in the pub, fill out a footy tipping comp, or run an NBA notes spreadsheet every October, Fine Line gives you one clean card and a season-long leaderboard — no buy-in required on the web app."
+    }
   ],
   "noscriptSections": [
     {
@@ -23,7 +42,43 @@
     {
       "heading": "Leagues, standings, and bragging rights",
       "body": "Create a league with mates, compare picks on the board after lock, and climb live standings as wins and losses update through the season."
+    },
+    {
+      "heading": "How win-total O/U works",
+      "body": "Each team gets a projected win total for the season. You pick whether they finish OVER that number or UNDER it. Every correct call earns points on the overall leaderboard and in your leagues."
     }
   ],
+  "faq": [
+    {
+      "question": "What is Fine Line?",
+      "answer": "Fine Line is a free web game where you pick OVER or UNDER on NBA and AFL season win totals, compete in private leagues or the open pool, and track live standings all season."
+    },
+    {
+      "question": "How do NBA win-total picks work?",
+      "answer": "Before or during the NBA season, each team has a win-total line. You predict whether they finish with more wins (OVER) or fewer wins (UNDER) than that line. Fine Line scores your card against real results."
+    },
+    {
+      "question": "Can I play AFL win totals with friends?",
+      "answer": "Yes. Create a private AFL league, invite mates, and compare win-total O/U picks on the same board with live standings as the home-and-away season progresses."
+    },
+    {
+      "question": "Is Fine Line free?",
+      "answer": "Yes. Signing up and submitting picks on the web app is free. You can browse team lines and formats before creating an account."
+    }
+  ],
+  "routes": {
+    "/home": {
+      "pageTitle": "Fine Line — NBA & AFL Win Total O/U Picks, Pools & Leagues",
+      "description": "Free NBA and AFL win-total over/under picks. Preview lines, sign up free, and join season-long pools or private leagues with live standings."
+    },
+    "/browse/NBA": {
+      "pageTitle": "NBA Win Total O/U Picks — Fine Line",
+      "description": "Browse all 30 NBA teams' season win-total lines. Pick OVER or UNDER, join the open pool or an NBA league, and track live standings."
+    },
+    "/browse/AFL": {
+      "pageTitle": "AFL Win Total O/U Picks — Fine Line",
+      "description": "Browse AFL club win-total lines for the season. Pick OVER or UNDER, play the open pool or a private footy league, and follow live standings."
+    }
+  },
   "landingIntro": "Free NBA and AFL win-total over/under picks — season-long pools and private leagues with live standings."
 }

@@ -1,10 +1,11 @@
-import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { router, useFocusEffect, useLocalSearchParams, usePathname } from 'expo-router';
 import { useCallback } from 'react';
 
 import { HomeAuthOverlay } from '../../components/HomeAuthOverlay';
 import { SportLandingScreen } from '../../components/SportLandingScreen';
 import { useAuth } from '../../contexts/AuthContext';
 import { useSport } from '../../contexts/SportContext';
+import { useWebDocumentSeo } from '../../lib/useWebDocumentSeo';
 
 function parseAuthParam(value: string | string[] | undefined): 'sign-in' | 'sign-up' | null {
   const raw = Array.isArray(value) ? value[0] : value;
@@ -15,6 +16,8 @@ function parseAuthParam(value: string | string[] | undefined): 'sign-in' | 'sign
 }
 
 export default function HomeTabScreen() {
+  const pathname = usePathname();
+  useWebDocumentSeo(pathname || '/home');
   const { session, isLoading: authLoading } = useAuth();
   const { clearSport } = useSport();
   const params = useLocalSearchParams<{ auth?: string | string[] }>();
