@@ -3,11 +3,13 @@ import { Platform, StyleSheet, Text, View } from 'react-native';
 import { colors } from '../theme/colors';
 
 type Props = {
-  /** Optional line under the wordmark (keep short). */
-  tagline?: string;
+  /** Primary line under the wordmark. */
+  headline?: string;
+  /** Optional second line (slightly softer). */
+  subline?: string;
 };
 
-export function FineLineBrandMark({ tagline }: Props) {
+export function FineLineBrandMark({ headline, subline }: Props) {
   return (
     <View style={styles.wrap}>
       <View style={styles.glowB} />
@@ -23,7 +25,8 @@ export function FineLineBrandMark({ tagline }: Props) {
           </View>
         </View>
       </View>
-      {tagline ? <Text style={styles.tagline}>{tagline}</Text> : null}
+      {headline ? <Text style={styles.headline}>{headline}</Text> : null}
+      {subline ? <Text style={styles.subline}>{subline}</Text> : null}
     </View>
   );
 }
@@ -99,11 +102,19 @@ const styles = StyleSheet.create({
     letterSpacing: -3,
     lineHeight: brandSize * 0.92,
   },
-  tagline: {
+  headline: {
+    color: colors.textPrimary,
+    fontSize: Platform.select({ web: 18, default: 17 }) ?? 17,
+    lineHeight: Platform.select({ web: 26, default: 24 }) ?? 24,
+    fontWeight: '700',
+    marginTop: 14,
+    maxWidth: 440,
+  },
+  subline: {
     color: colors.textSecondary,
     fontSize: 14,
     lineHeight: 20,
-    marginTop: 12,
-    maxWidth: 420,
+    marginTop: 8,
+    maxWidth: 440,
   },
 });

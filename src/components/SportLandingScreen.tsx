@@ -45,7 +45,10 @@ export function SportLandingScreen() {
     <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}>
       <View style={styles.inner}>
         <AppTopMenu active="home" />
-        <FineLineBrandMark tagline="Pick a sport below. Classic + Stakes. Sign up when you're ready." />
+        <FineLineBrandMark
+          headline="The ultimate season win-total competition."
+          subline="Call every win total, back your take all season, and climb the standings. Choose AFL or NBA below — free, Classic or Stakes."
+        />
 
         {sortedOptions.map((option) => {
           const badge = sportHomeBadge(option);
