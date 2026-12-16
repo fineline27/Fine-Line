@@ -5,6 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AppTopMenu } from './AppTopMenu';
 import { FineLineBrandMark, FineLineLandingSubline } from './FineLineBrandMark';
+import { LandingFormatsStrip } from './LandingFormatsStrip';
 import { useAuth } from '../contexts/AuthContext';
 import { SPORT_OPTIONS, type SportId } from '../contexts/SportContext';
 import { useReturningPlayer } from '../hooks/useReturningPlayer';
@@ -49,6 +50,7 @@ export function SportLandingScreen() {
           headline="Think you can call the season?"
           subline={<FineLineLandingSubline />}
         />
+        <LandingFormatsStrip />
 
         {sortedOptions.map((option) => {
           const badge = sportHomeBadge(option);
