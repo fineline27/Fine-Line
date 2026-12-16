@@ -35,6 +35,7 @@ export const SPORT_OPTIONS: SportOption[] = [
 ];
 
 const SPORT_STORAGE_KEY = '@fine_line/selected_sport';
+const GUEST_PREVIEW_SPORT: SportId = 'AFL';
 
 type SportContextValue = {
   /** Active sport for picks and leagues (restored from storage when valid). */
@@ -77,8 +78,8 @@ export function SportProvider({ children }: { children: React.ReactNode }) {
     async function load() {
       if (!userId) {
         if (!cancelled) {
-          setSportState(null);
-          setSavedSportState(null);
+          setSportState(GUEST_PREVIEW_SPORT);
+          setSavedSportState(GUEST_PREVIEW_SPORT);
           setIsLoading(false);
         }
         return;
@@ -107,21 +108,32 @@ export function SportProvider({ children }: { children: React.ReactNode }) {
     };
   }, [userId]);
 
-  const setSport = useCallback(async (next: SportId) => {
-    const option = SPORT_OPTIONS.find((o) => o.id === next);
-    if (!option?.available) {
-      return;
-    }
-    if (next === 'NBA') {
-      const returning = await fetchIsReturningPlayer();
-      if (!returning) {
+  const setSport = useCallback(
+    async (next: SportId) => {
+      const option = SPORT_OPTIONS.find((o) => o.id === next);
+      if (!option?.available) {
         return;
       }
-    }
-    await AsyncStorage.setItem(SPORT_STORAGE_KEY, next);
-    setSavedSportState(next);
-    setSportState(next);
-  }, []);
+      if (!userId) {
+        if (next !== GUEST_PREVIEW_SPORT) {
+          return;
+        }
+        setSavedSportState(next);
+        setSportState(next);
+        return;
+      }
+      if (next === 'NBA') {
+        const returning = await fetchIsReturningPlayer();
+        if (!returning) {
+          return;
+        }
+      }
+      await AsyncStorage.setItem(SPORT_STORAGE_KEY, next);
+      setSavedSportState(next);
+      setSportState(next);
+    },
+    [userId],
+  );
 
   const clearSport = useCallback(async () => {
     setSportState(null);
