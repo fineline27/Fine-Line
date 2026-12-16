@@ -1,14 +1,14 @@
 import type { SportId } from '../contexts/SportContext';
 import { colors } from '../theme/colors';
 
-/** Stakes uses amber/gold — distinct from Classic blue, not alarm red. */
+/** Stakes — fiery orange (distinct from Classic blue). */
 export const formatColors = {
   classic: colors.accent,
   classicBg: 'rgba(59, 130, 246, 0.14)',
-  stakes: colors.statusAround,
-  stakesStrong: '#ca8a04',
-  stakesBg: colors.statusAroundBg,
-  stakesBorder: 'rgba(234, 179, 8, 0.45)',
+  stakes: '#fb923c',
+  stakesStrong: '#f97316',
+  stakesBg: 'rgba(249, 115, 22, 0.22)',
+  stakesBorder: 'rgba(251, 146, 60, 0.55)',
 } as const;
 
 const SPORT_FALLBACK_TEAM_COUNT: Record<SportId, number> = {
@@ -65,7 +65,7 @@ export function getStakesFormat(
     tagline: 'Higher risk, separate leaderboard',
     bullets: [
       `Same ${units} picks as Classic — one O/U per team.`,
-      'Choose stake 1, 2, or 3 on each pick.',
+      'Set your stake level on each pick.',
       'On track or won: +stake. Off track or lost: −stake. No bonus tiebreak.',
     ],
   } as const;

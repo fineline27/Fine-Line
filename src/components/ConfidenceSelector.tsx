@@ -1,5 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { StakesLabel } from './StakesLabel';
 import { formatColors } from '../content/overallFormats';
 import type { ConfidencePoints } from '../types/confidence';
 import { colors } from '../theme/colors';
@@ -16,7 +17,10 @@ export function ConfidenceSelector({ value, disabled, onChange }: Props) {
   return (
     <View style={styles.wrap}>
       <View style={styles.labelRow}>
-        <Text style={styles.label}>Stakes · pick size</Text>
+        <View style={styles.labelBrand}>
+          <StakesLabel flame style={styles.label} />
+          <Text style={styles.labelSuffix}> · pick size</Text>
+        </View>
         <Text style={styles.hint}>
           Right +{value} · wrong −{value}
         </Text>
@@ -51,8 +55,9 @@ const styles = StyleSheet.create({
   wrap: {
     marginTop: 12,
     paddingTop: 12,
+    paddingHorizontal: 2,
     borderTopWidth: 1,
-    borderTopColor: colors.border,
+    borderTopColor: formatColors.stakesBorder,
   },
   labelRow: {
     flexDirection: 'row',
@@ -60,12 +65,19 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     marginBottom: 8,
   },
+  labelBrand: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
   label: {
-    color: colors.textSecondary,
     fontSize: 12,
-    fontWeight: '800',
-    letterSpacing: 0.3,
-    textTransform: 'uppercase',
+    letterSpacing: 0.2,
+  },
+  labelSuffix: {
+    color: colors.textMuted,
+    fontSize: 12,
+    fontWeight: '700',
+    textTransform: 'lowercase',
   },
   hint: {
     color: colors.textMuted,

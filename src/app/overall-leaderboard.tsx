@@ -14,6 +14,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppTopMenu } from '../components/AppTopMenu';
 import { LeaderboardPlayerRow } from '../components/LeaderboardPlayerRow';
 import { OverallFormatsGuide } from '../components/OverallFormatsGuide';
+import { StakesLabel } from '../components/StakesLabel';
 import { formatColors } from '../content/overallFormats';
 import { useAuth } from '../contexts/AuthContext';
 import { useSport } from '../contexts/SportContext';
@@ -92,7 +93,7 @@ export default function OverallLeaderboardScreen() {
         <Text style={[styles.subtitle, isStakes && styles.subtitleStakes]}>
           {awardPoints
             ? isStakes
-              ? 'Stakes · win the full stake or lose the full stake (1–3 per team)'
+              ? 'Win your full stake or lose it — separate fiery leaderboard'
               : 'Classic · +1 for each correct O/U, bonus picks break ties'
             : 'Season hasn’t started · list shows Over and Under selections only (no points yet)'}
         </Text>
@@ -109,9 +110,13 @@ export default function OverallLeaderboardScreen() {
             style={[styles.modeChip, isStakes && styles.modeChipStakesActive]}
             onPress={() => setMode('stakes')}
           >
-            <Text style={[styles.modeChipText, isStakes && styles.modeChipStakesText]}>
-              Stakes
-            </Text>
+            <StakesLabel
+              flame
+              style={[
+                styles.modeChipText,
+                isStakes ? styles.modeChipStakesText : styles.modeChipStakesIdle,
+              ]}
+            />
           </Pressable>
         </View>
         <View style={styles.guideInHeader}>
@@ -146,7 +151,7 @@ export default function OverallLeaderboardScreen() {
             <Text style={styles.listHint}>
               {awardPoints
                 ? `Tap a player to expand their picks${
-                    isStakes ? ' and stake sizes (×1–×3).' : ' and bonus tiebreakers where shown.'
+                    isStakes ? ' and stake sizes.' : ' and bonus tiebreakers where shown.'
                   }`
                 : 'Tap a player to see their Over and Under selections.'}
             </Text>
@@ -224,7 +229,10 @@ const styles = StyleSheet.create({
     color: formatColors.classic,
   },
   modeChipStakesText: {
-    color: formatColors.stakes,
+    color: formatColors.stakesStrong,
+  },
+  modeChipStakesIdle: {
+    color: colors.textSecondary,
   },
   error: { color: colors.statusNeedsWork, padding: 16, fontSize: 13 },
   centered: { flex: 1, alignItems: 'center', justifyContent: 'center' },
