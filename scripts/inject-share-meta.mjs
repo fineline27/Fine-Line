@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-const DEFAULT_SITE_URL = 'https://finelinesports.vercel.app';
+const DEFAULT_SITE_URL = 'https://www.finelinesport.com';
 
 /** @type {import('../src/content/site-seo.json')} */
 const seo = JSON.parse(
@@ -16,17 +16,24 @@ const PAGE_TITLE = seo.pageTitle;
 const SITE_DESCRIPTION = seo.description;
 const KEYWORDS_CSV = seo.keywords.join(', ');
 
-/** Public routes worth indexing (SPA; each serves index.html). */
-const SITEMAP_PATHS = [
-  '/',
-  '/home',
-  '/browse/AFL',
-  '/browse/NBA',
-  '/login',
-  '/sign-up',
-  '/privacy',
-  '/terms',
-];
+function getGuidePaths() {
+  return (seo.guidePages ?? []).map((page) => page.path);
+}
+
+/** Public routes worth indexing. Guide paths are static HTML; the rest are SPA shells. */
+function getSitemapPaths() {
+  return [
+    '/',
+    '/home',
+    '/browse/AFL',
+    '/browse/NBA',
+    '/login',
+    '/sign-up',
+    '/privacy',
+    '/terms',
+    ...getGuidePaths(),
+  ];
+}
 
 function getSiteUrl() {
   const fromEnv =
@@ -97,14 +104,17 @@ Sitemap: ${siteUrl}/sitemap.xml
 
 function writeSitemapXml(distDir, siteUrl) {
   const lastmod = new Date().toISOString().slice(0, 10);
-  const urls = SITEMAP_PATHS.map((p) => {
+  const urls = getSitemapPaths().map((p) => {
     const loc = p === '/' ? `${siteUrl}/` : `${siteUrl}${p}`;
+    const isGuide = p.startsWith('/guides/');
     const priority =
       p === '/' || p === '/home' || p === '/login'
         ? '1.0'
         : p === '/sign-up'
           ? '0.8'
-          : '0.6';
+          : isGuide
+            ? '0.85'
+            : '0.6';
     return `  <url>
     <loc>${loc}</loc>
     <lastmod>${lastmod}</lastmod>
@@ -143,7 +153,6 @@ function buildStructuredData(siteUrl) {
       description: SITE_DESCRIPTION,
       applicationCategory: 'GameApplication',
       operatingSystem: 'Web',
-      browserRequirements: 'Requires JavaScript',
       offers: {
         '@type': 'Offer',
         price: '0',
@@ -200,6 +209,68 @@ ${sections}
     </noscript>`;
 }
 
+const GUIDE_PAGE_CSS = `
+  :root { color-scheme: dark; }
+  body { margin: 0; font-family: system-ui, sans-serif; background: #0b0f14; color: #e2e8f0; line-height: 1.55; }
+  a { color: #38bdf8; }
+  .wrap { max-width: 42rem; margin: 0 auto; padding: 2rem 1.25rem 3rem; }
+  h1 { font-size: 1.65rem; line-height: 1.25; margin: 0 0 0.75rem; }
+  h2 { font-size: 1.15rem; margin: 1.5rem 0 0.5rem; color: #cbd5e1; }
+  p { color: #94a3b8; margin: 0 0 0.75rem; }
+  .brand { font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: #64748b; margin-bottom: 0.5rem; }
+  .cta { display: inline-block; margin-top: 1rem; padding: 0.65rem 1rem; background: #2563eb; color: #fff !important; text-decoration: none; border-radius: 0.5rem; font-weight: 700; }
+  .nav { margin-top: 2rem; font-size: 0.9rem; }
+`;
+
+function buildGuidePageHtml(siteUrl, page) {
+  const canonical = `${siteUrl}${page.path}`;
+  const sections = (page.sections ?? [])
+    .map(
+      (s) =>
+        `<h2>${escapeHtml(s.heading)}</h2>\n      <p>${escapeHtml(s.body)}</p>`,
+    )
+    .join('\n      ');
+  const ctaAbs = page.ctaHref.startsWith('http')
+    ? page.ctaHref
+  : `${siteUrl}${page.ctaHref}`;
+
+  return `<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>${escapeHtml(page.pageTitle)}</title>
+    <meta name="description" content="${escapeHtml(page.description)}" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <link rel="canonical" href="${canonical}" />
+    <style>${GUIDE_PAGE_CSS}</style>
+  </head>
+  <body>
+    <main class="wrap">
+      <p class="brand">${escapeHtml(SITE_NAME)}</p>
+      <h1>${escapeHtml(page.pageTitle.replace(` | ${SITE_NAME}`, ''))}</h1>
+      <p>${escapeHtml(page.description)}</p>
+      ${sections}
+      <a class="cta" href="${escapeHtml(ctaAbs)}">${escapeHtml(page.ctaLabel ?? 'Play on Fine Line')}</a>
+      <p class="nav"><a href="${siteUrl}/home">Home</a> · <a href="${siteUrl}/sign-up">Sign up free</a></p>
+    </main>
+  </body>
+</html>
+`;
+}
+
+function writeGuidePages(distDir, siteUrl) {
+  for (const page of seo.guidePages ?? []) {
+    const rel = page.path.replace(/^\//, '');
+    const dir = path.join(distDir, rel);
+    fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(
+      path.join(dir, 'index.html'),
+      buildGuidePageHtml(siteUrl, page),
+    );
+  }
+}
+
 const distDir = path.join(process.cwd(), 'dist');
 const indexPath = path.join(distDir, 'index.html');
 if (!fs.existsSync(indexPath)) {
@@ -211,6 +282,7 @@ const siteUrl = getSiteUrl();
 const ogImageUrl = `${siteUrl}/og-image.jpg`;
 
 writeRobotsTxt(distDir, siteUrl);
+writeGuidePages(distDir, siteUrl);
 writeSitemapXml(distDir, siteUrl);
 checkGoogleVerificationFiles(path.join(process.cwd(), 'public'), distDir);
 
@@ -264,6 +336,7 @@ html = html.replace('</head>', `    ${seoTags}\n  </head>`);
 html = html.replace(/<noscript>[\s\S]*?<\/noscript>/i, buildNoscriptHtml(siteUrl));
 
 fs.writeFileSync(indexPath, html);
+const guideCount = (seo.guidePages ?? []).length;
 console.log(
-  `inject-share-meta: SEO tags, robots.txt, and sitemap.xml (${siteUrl}).`,
+  `inject-share-meta: SEO tags, ${guideCount} guide page(s), robots.txt, and sitemap.xml (${siteUrl}).`,
 );

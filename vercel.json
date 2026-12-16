@@ -2,9 +2,17 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "buildCommand": "npm run build:web",
   "outputDirectory": "dist",
+  "redirects": [
+    {
+      "source": "/:path*",
+      "has": [{ "type": "host", "value": "finelinesports.vercel.app" }],
+      "destination": "https://www.finelinesport.com/:path*",
+      "permanent": true
+    }
+  ],
   "rewrites": [
     {
-      "source": "/((?!_expo/|assets/|favicon.ico|og-image.jpg|robots.txt|sitemap.xml|google[^/]*\\.html).*)",
+      "source": "/((?!_expo/|assets/|favicon.ico|og-image.jpg|robots.txt|sitemap.xml|guides/|google[^/]*\\.html).*)",
       "destination": "/index.html"
     }
   ]

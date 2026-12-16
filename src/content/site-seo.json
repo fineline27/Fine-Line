@@ -80,5 +80,50 @@
       "description": "Browse AFL club win-total lines for the season. Pick OVER or UNDER, play the open pool or a private footy league, and follow live standings."
     }
   },
-  "landingIntro": "Free NBA and AFL win-total over/under picks — season-long pools and private leagues with live standings."
+  "landingIntro": "Free NBA and AFL win-total over/under picks — season-long pools and private leagues with live standings.",
+  "canonicalOrigin": "https://www.finelinesport.com",
+  "guidePages": [
+    {
+      "path": "/guides/nba-win-total-picks",
+      "pageTitle": "NBA Win Total Over/Under Picks & Season Pool | Fine Line",
+      "description": "Free NBA season win-total O/U game: pick OVER or UNDER on all 30 teams, join a league with friends, and track live standings on Fine Line.",
+      "ctaHref": "/browse/NBA",
+      "ctaLabel": "Browse NBA win-total lines",
+      "sections": [
+        {
+          "heading": "NBA win totals explained",
+          "body": "Each NBA franchise gets a projected win total before the season — the number you see on sportsbooks and preview sites. A win-total pick is simple: will they finish with more wins (OVER) or fewer (UNDER) than that line? Fine Line turns that into a full 30-team card you submit once (or update until lock) and score all season."
+        },
+        {
+          "heading": "Season-long pool vs single bets",
+          "body": "Unlike betting a single total at a book, Fine Line is built for mates who want a season scoreboard. Everyone submits the same style of card; the app tracks results against real standings. Play the open pool or spin up a private league with an invite code — Classic scoring is one point per correct team; Stakes adds bigger swings on bolder calls."
+        },
+        {
+          "heading": "Why use Fine Line for NBA win totals",
+          "body": "You get one clean interface for all 30 lines, live leaderboard movement as the schedule plays out, and a permanent record of who called the conference dark horses right. It is free to sign up on the web, and guests can preview lines before creating an account."
+        }
+      ]
+    },
+    {
+      "path": "/guides/afl-win-total-picks",
+      "pageTitle": "AFL Win Total Over/Under Picks & Footy Pool | Fine Line",
+      "description": "Free AFL club win-total O/U picks for the home-and-away season. Play the open footy pool or a private league with friends on Fine Line.",
+      "ctaHref": "/browse/AFL",
+      "ctaLabel": "Browse AFL win-total lines",
+      "sections": [
+        {
+          "heading": "AFL win totals on Fine Line",
+          "body": "Every AFL club enters the season with an expected win tally. Fine Line lists each club's line so you can call OVER or UNDER, submit your card, and compare results with friends through the home-and-away season and finals run."
+        },
+        {
+          "heading": "Private footy leagues",
+          "body": "Create a league, share the code in the group chat, and everyone locks picks before the season (or update window closes). The board shows who took risks on flag contenders versus wooden-spoon candidates, with live points as ladder position changes."
+        },
+        {
+          "heading": "Free AFL win-total game online",
+          "body": "Fine Line is a prediction game, not a bookmaker — no money changes hands in the app. It is designed for tipping groups who already argue win totals at the pub and want one shared scoreboard all year."
+        }
+      ]
+    }
+  ]
 }
