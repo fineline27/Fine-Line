@@ -281,8 +281,8 @@ export function PicksSelectionView({
           ) : (
             <CollapsiblePanel
               title={seasonLocked ? 'Picks locked for the season' : countdownLabel}
-              hintCollapsed="Tap for how pick locking works"
-              hintExpanded="Tap to hide"
+              hintCollapsed="How locking works"
+              hintExpanded="Hide"
               defaultExpanded={false}
               wrapStyle={styles.seasonLockBanner}
               toggleStyle={styles.seasonLockToggle}
@@ -291,7 +291,7 @@ export function PicksSelectionView({
                 {seasonLocked
                   ? firstGameStartedMessage(lockSportId)
                   : selectionEnabled
-                    ? `One pick card for all your ${sport ?? 'NBA'} leagues. Each pick locks the O/U line at save time — if the line moves later, you keep your locked number until you change the pick (and accept the new line). Classic and Stakes share picks; set a 1–3 stake per team for Stakes. Edit until the first game (${lockAtLabel}).`
+                    ? `Pick OVER or UNDER on every team. Saving locks your line (even if it moves later). Classic and Stakes share picks; set ×1–×3 for Stakes. Edit until the first game (${lockAtLabel}).`
                     : `See each team's O/U line. Sign up to pick OVER or UNDER.`}
               </Text>
             </CollapsiblePanel>

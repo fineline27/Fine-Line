@@ -26,8 +26,8 @@ export function AflLineGuidePanel({ lockAtLabel, countdownLabel }: Props) {
         </Text>
       ))}
       <Text style={styles.bullet}>
-        · You can edit every pick and stake until the first game ({lockAtLabel}). After that, picks
-        are locked for the season.
+        · Edit picks and stakes until the first game ({lockAtLabel}). Then they’re locked for the
+        season.
       </Text>
     </CollapsiblePanel>
   );

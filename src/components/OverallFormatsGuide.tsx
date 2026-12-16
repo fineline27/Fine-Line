@@ -86,7 +86,7 @@ export function OverallFormatsGuide({
         <View style={styles.toggleTextCol}>
           <Text style={styles.toggleTitle}>Classic vs Stakes</Text>
           <Text style={styles.toggleHint}>
-            {expanded ? 'Tap to hide scoring rules' : 'Tap to see how each overall format works'}
+            {expanded ? 'Hide' : 'How scoring works'}
           </Text>
         </View>
         <Text style={styles.chevron}>{expanded ? '▾' : '▸'}</Text>
