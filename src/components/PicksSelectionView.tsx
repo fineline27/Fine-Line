@@ -283,7 +283,7 @@ export function PicksSelectionView({
                   ? firstGameStartedMessage(lockSportId)
                   : selectionEnabled
                     ? `One pick card for all your ${sport ?? 'NBA'} leagues. Each pick locks the O/U line at save time — if the line moves later, you keep your locked number until you change the pick (and accept the new line). Classic and Stakes share picks; set a 1–3 stake per team for Stakes. Edit until the first game (${lockAtLabel}).`
-                    : `Browse each team's season win-total line. Sign in to lock OVER / UNDER picks and join the overall pool. Lines update during the season — picks lock at save once you have an account.`}
+                    : `See each team's O/U line. Sign up to pick OVER or UNDER.`}
               </Text>
             </CollapsiblePanel>
           )}

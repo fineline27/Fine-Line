@@ -98,9 +98,7 @@ export function LeagueHeader({
           )}
 
           {guestPreview ? (
-            <Text style={styles.guestPreviewHint}>
-              Preview mode · sign up to lock picks and join the overall pool
-            </Text>
+            <Text style={styles.guestPreviewHint}>Preview — sign up to play</Text>
           ) : null}
 
           {!guestPreview ? (

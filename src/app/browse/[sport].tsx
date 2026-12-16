@@ -3,7 +3,6 @@ import { useCallback, useEffect } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { HomeAuthOverlay } from '../../components/HomeAuthOverlay';
-import { NflBrowseComingSoon } from '../../components/NflBrowseComingSoon';
 import { PicksSelectionView } from '../../components/PicksSelectionView';
 import { useAuth } from '../../contexts/AuthContext';
 import { useSport } from '../../contexts/SportContext';
@@ -31,7 +30,7 @@ export default function BrowseSportScreen() {
   const authMode = parseAuthParam(auth);
 
   useEffect(() => {
-    if (sportId && sportId !== 'NFL') {
+    if (sportId) {
       void setSport(sportId);
     }
   }, [sportId, setSport]);
@@ -48,10 +47,6 @@ export default function BrowseSportScreen() {
     return <Redirect href="/home" />;
   }
 
-  if (sportId === 'NFL') {
-    return <NflBrowseComingSoon />;
-  }
-
   const selectionEnabled =
     !authLoading &&
     !sportLoading &&
@@ -63,31 +58,28 @@ export default function BrowseSportScreen() {
     Boolean(session) && sportId === 'NBA' && !returningLoading && !isReturning;
 
   return (
-  <>
-    <View style={styles.shell}>
-      <Pressable onPress={() => router.replace('/home')} style={styles.back}>
-        <Text style={styles.backText}>← All sports</Text>
-      </Pressable>
-      {needsReturningNote ? (
-        <Text style={styles.nbaNote}>
-          NBA picks are for returning Fine Line players. You can browse every line below — start
-          with AFL picks, or contact us if you played a previous season.
-        </Text>
+    <>
+      <View style={styles.shell}>
+        <Pressable onPress={() => router.replace('/home')} style={styles.back}>
+          <Text style={styles.backText}>← Home</Text>
+        </Pressable>
+        {needsReturningNote ? (
+          <Text style={styles.nbaNote}>NBA picks: returning players only. AFL is open to everyone.</Text>
+        ) : null}
+        <PicksSelectionView
+          menuActive="home"
+          selectionEnabled={selectionEnabled}
+          hideSportSwitcher
+        />
+      </View>
+      {!authLoading && !session && authMode ? (
+        <HomeAuthOverlay
+          mode={authMode}
+          onClose={closeAuth}
+          successHref={`/browse/${sportId}`}
+        />
       ) : null}
-      <PicksSelectionView
-        menuActive="home"
-        selectionEnabled={selectionEnabled}
-        hideSportSwitcher
-      />
-    </View>
-    {!authLoading && !session && authMode ? (
-      <HomeAuthOverlay
-        mode={authMode}
-        onClose={closeAuth}
-        successHref={`/browse/${sportId}`}
-      />
-    ) : null}
-  </>
+    </>
   );
 }
 
