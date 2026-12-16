@@ -35,7 +35,6 @@ export const SPORT_OPTIONS: SportOption[] = [
 ];
 
 const SPORT_STORAGE_KEY = '@fine_line/selected_sport';
-const GUEST_PREVIEW_SPORT: SportId = 'AFL';
 
 type SportContextValue = {
   /** Active sport for picks and leagues (restored from storage when valid). */
@@ -78,8 +77,8 @@ export function SportProvider({ children }: { children: React.ReactNode }) {
     async function load() {
       if (!userId) {
         if (!cancelled) {
-          setSportState(GUEST_PREVIEW_SPORT);
-          setSavedSportState(GUEST_PREVIEW_SPORT);
+          setSportState(null);
+          setSavedSportState(null);
           setIsLoading(false);
         }
         return;
@@ -115,7 +114,12 @@ export function SportProvider({ children }: { children: React.ReactNode }) {
         return;
       }
       if (!userId) {
-        if (next !== GUEST_PREVIEW_SPORT) {
+        if (next === 'NFL') {
+          setSavedSportState(next);
+          setSportState(next);
+          return;
+        }
+        if (!option.available) {
           return;
         }
         setSavedSportState(next);

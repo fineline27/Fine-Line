@@ -17,7 +17,17 @@ const SITE_DESCRIPTION = seo.description;
 const KEYWORDS_CSV = seo.keywords.join(', ');
 
 /** Public routes worth indexing (SPA; each serves index.html). */
-const SITEMAP_PATHS = ['/', '/home', '/login', '/sign-up', '/privacy', '/terms'];
+const SITEMAP_PATHS = [
+  '/',
+  '/home',
+  '/browse/AFL',
+  '/browse/NBA',
+  '/browse/NFL',
+  '/login',
+  '/sign-up',
+  '/privacy',
+  '/terms',
+];
 
 function getSiteUrl() {
   const fromEnv =

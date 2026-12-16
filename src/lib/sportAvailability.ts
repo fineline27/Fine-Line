@@ -38,6 +38,30 @@ export function sportHomeBadge(
   return 'pick_now';
 }
 
+/** Landing page: every sport is listed; tap through to preview picks (NFL is coming-soon). */
+export function isSportListedOnLanding(sport: SportId): boolean {
+  return sport === 'AFL' || sport === 'NBA' || sport === 'NFL';
+}
+
+export function landingSportDescription(
+  option: { id: SportId; available: boolean; description: string },
+  isReturning: boolean,
+): string {
+  if (option.id === 'NFL') {
+    return '32 teams · win-total O/U · launching soon — preview what’s coming';
+  }
+  if (option.id === 'NBA' && !isSportPicksOpen('NBA')) {
+    return '30 teams · season in progress · browse lines · picks locked for new seasons';
+  }
+  if (option.id === 'NBA') {
+    return '30 teams · browse every line now · returning players pick after sign-in';
+  }
+  if (option.id === 'AFL' && isSportPicksOpen('AFL')) {
+    return '18 clubs · tap to preview the full card · sign up to lock OVER / UNDER';
+  }
+  return option.description;
+}
+
 /** Home tab: new players can pick AFL; NBA is for returning Fine Line players. NFL stays disabled. */
 export function isSportSelectableOnHome(
   sport: SportId,
