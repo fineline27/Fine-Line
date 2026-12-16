@@ -46,8 +46,8 @@ export function SportLandingScreen() {
       <View style={styles.inner}>
         <AppTopMenu active="home" />
         <FineLineBrandMark
-          headline="The ultimate season win-total competition."
-          subline="Call every win total, back your take all season, and climb the standings. Choose AFL or NBA below — free, Classic or Stakes."
+          headline="Call every win total. Back your take all season and climb the standings."
+          subline="Read the season script before it plays out — then brag when you called it. Pick AFL or NBA below."
         />
 
         {sortedOptions.map((option) => {
