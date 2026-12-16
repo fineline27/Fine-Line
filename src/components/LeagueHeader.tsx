@@ -1,7 +1,8 @@
 import { router } from 'expo-router';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { AppTopMenu } from './AppTopMenu';
+import { AppTopMenu, type AppTopMenuActive } from './AppTopMenu';
+import { PicksGuestAuthBanner } from './PicksGuestAuthBanner';
 import { SportSwitcher } from './SportSwitcher';
 import { formatColors } from '../content/overallFormats';
 import { formatOverUnderSelections } from '../lib/pickSelectionSummary';
@@ -33,6 +34,10 @@ type Props = {
   pickUnderCount?: number;
   /** True when the active league is the sport-wide open pool, not a private friends league. */
   isOpenPool?: boolean;
+  menuActive?: AppTopMenuActive;
+  /** Home preview for signed-out users: sport switcher only, no ranks. */
+  guestPreview?: boolean;
+  navigateSportToPicks?: boolean;
 };
 
 function formatRank({ rank, totalPlayers, loading }: RankBlock, awardPoints = true): string {
@@ -63,6 +68,9 @@ export function LeagueHeader({
   pickOverCount = 0,
   pickUnderCount = 0,
   isOpenPool = false,
+  menuActive = 'picks',
+  guestPreview = false,
+  navigateSportToPicks = true,
 }: Props) {
   const selectionSummary = formatOverUnderSelections(pickOverCount, pickUnderCount);
   const leagueRankText = !picksSubmitted ? 'Locked' : awardPoints ? formatRank(league) : '—';
@@ -77,15 +85,18 @@ export function LeagueHeader({
 
   return (
     <View style={styles.container}>
-      <AppTopMenu active="picks" />
+      <AppTopMenu active={menuActive} />
       <View style={styles.titleRow}>
         <View style={styles.titleBlock}>
           <Text style={styles.title}>Fine Line</Text>
           <Text style={styles.tagline}>
             {sport ? `${sport} season O/U` : 'Season O/U standings'}
           </Text>
-          <SportSwitcher navigateToPicks />
+          <SportSwitcher navigateToPicks={navigateSportToPicks} />
 
+          {guestPreview ? <PicksGuestAuthBanner /> : null}
+
+          {!guestPreview ? (
           <View style={styles.statsStrip}>
             <Pressable
               style={styles.statCellClassic}
@@ -128,6 +139,7 @@ export function LeagueHeader({
               </Text>
             </View>
           </View>
+          ) : null}
         </View>
       </View>
     </View>

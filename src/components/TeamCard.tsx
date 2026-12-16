@@ -35,6 +35,8 @@ type Props = {
   lineChangeOfferVisible?: boolean;
   onDismissLineChangeOffer?: () => void;
   onReopenLineChangeOffer?: () => void;
+  /** Sign-in gate on Home: show cards but block saving picks. */
+  selectionDisabled?: boolean;
 };
 
 export function TeamCard({
@@ -49,7 +51,9 @@ export function TeamCard({
   lineChangeOfferVisible = false,
   onDismissLineChangeOffer,
   onReopenLineChangeOffer,
+  selectionDisabled = false,
 }: Props) {
+  const interactionBlocked = picksLocked || selectionDisabled;
   const [lineOptionsExpanded, setLineOptionsExpanded] = useState(false);
   const [lineChangePrompt, setLineChangePrompt] = useState<{
     side: PickSide;
@@ -119,7 +123,7 @@ export function TeamCard({
   }
 
   async function requestPick(side: PickSide) {
-    if (picksLocked) {
+    if (interactionBlocked) {
       return;
     }
 
@@ -226,7 +230,7 @@ export function TeamCard({
         <View style={styles.lineOfferActions}>
           <Pressable
             style={styles.acceptLineButton}
-            disabled={picksLocked || saving}
+            disabled={interactionBlocked || saving}
             onPress={() => {
               setLineOptionsExpanded(false);
               void onPickChange(team.id, pick!, { acceptNewLine: true });
@@ -238,7 +242,7 @@ export function TeamCard({
           </Pressable>
           <Pressable
             style={styles.ignoreLineButton}
-            disabled={picksLocked || saving}
+            disabled={interactionBlocked || saving}
             onPress={() => {
               setLineOptionsExpanded(false);
               onDismissLineChangeOffer?.();
@@ -250,7 +254,7 @@ export function TeamCard({
       ) : lineMoved ? (
         <Pressable
           style={styles.reopenLineButton}
-          disabled={picksLocked || saving}
+          disabled={interactionBlocked || saving}
           onPress={() => {
             setLineOptionsExpanded(true);
             void onReopenLineChangeOffer?.();
@@ -267,11 +271,15 @@ export function TeamCard({
         </View>
       ) : null}
 
-      <PickToggle selected={pick} disabled={picksLocked} onSelect={(side) => void requestPick(side)} />
+      <PickToggle
+        selected={pick}
+        disabled={interactionBlocked}
+        onSelect={(side) => void requestPick(side)}
+      />
       {pick && onConfidenceChange ? (
         <ConfidenceSelector
           value={confidence}
-          disabled={picksLocked || saving}
+          disabled={interactionBlocked || saving}
           onChange={(pts) => onConfidenceChange(team.id, pts)}
         />
       ) : null}

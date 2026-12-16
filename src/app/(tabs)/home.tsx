@@ -1,5 +1,13 @@
-import { SportHomeScreen } from '../../components/SportHomeScreen';
+import { PicksSelectionView } from '../../components/PicksSelectionView';
+import { useAuth } from '../../contexts/AuthContext';
 
 export default function HomeTabScreen() {
-  return <SportHomeScreen />;
+  const { session, isLoading: authLoading } = useAuth();
+
+  return (
+    <PicksSelectionView
+      menuActive="home"
+      selectionEnabled={!authLoading && Boolean(session)}
+    />
+  );
 }
