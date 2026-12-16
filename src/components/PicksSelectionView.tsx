@@ -234,7 +234,11 @@ export function PicksSelectionView({
               picksLocked={seasonLocked}
               selectionDisabled={!selectionEnabled}
               onPickChange={(teamId, side, options) => togglePick(teamId, side, options)}
-              onConfidenceChange={(teamId, pts) => void setTeamConfidence(teamId, pts)}
+              onConfidenceChange={(teamId, pts) => {
+                if (selectionEnabled) {
+                  void setTeamConfidence(teamId, pts);
+                }
+              }}
               lineChangeOfferVisible={isLineChangeOfferVisible(team.id)}
               onDismissLineChangeOffer={() => void dismissLineChangeOffer(team.id)}
               onReopenLineChangeOffer={() => void reopenLineChangeOffer(team.id)}
@@ -266,7 +270,7 @@ export function PicksSelectionView({
       ListHeaderComponent={
         <>
           {!selectionEnabled && sport ? <PicksGuestAuthStrip sport={sport} /> : null}
-          <OverallFormatsGuide compact defaultExpanded={false} />
+          <OverallFormatsGuide compact defaultExpanded={!selectionEnabled} />
           {sport === 'AFL' && !seasonLocked ? (
             <AflLineGuidePanel lockAtLabel={lockAtLabel} countdownLabel={countdownLabel} />
           ) : (
