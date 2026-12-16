@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AppTopMenu } from './AppTopMenu';
-import { FineLineBrandMark } from './FineLineBrandMark';
+import { FineLineBrandMark, FineLineLandingSubline } from './FineLineBrandMark';
 import { useAuth } from '../contexts/AuthContext';
 import { SPORT_OPTIONS, type SportId } from '../contexts/SportContext';
 import { useReturningPlayer } from '../hooks/useReturningPlayer';
@@ -47,7 +47,7 @@ export function SportLandingScreen() {
         <AppTopMenu active="home" />
         <FineLineBrandMark
           headline="Think you can call the season?"
-          subline="Every win total. O/U all year. Compete against your friends or go for ultimate glory."
+          subline={<FineLineLandingSubline />}
         />
 
         {sortedOptions.map((option) => {
