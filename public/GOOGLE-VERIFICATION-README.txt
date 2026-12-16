@@ -5,7 +5,7 @@ Google Search Console — HTML file verification
 2. Move the downloaded file (e.g. google1234567890abcdef.html) into THIS folder (public/).
 3. Do NOT change the file contents. Do NOT rename it.
 4. Commit, push, deploy to Vercel.
-5. Open https://finelinesports.vercel.app/<exact-filename>.html
+5. Open https://www.finelinesport.com/<exact-filename>.html
    You must see ONE line like:
    google-site-verification: google1234567890abcdef.html
    If you see the Fine Line app instead, redeploy with the latest vercel.json.
