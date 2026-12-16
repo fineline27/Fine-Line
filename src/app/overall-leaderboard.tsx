@@ -68,7 +68,7 @@ export default function OverallLeaderboardScreen() {
   const awardPoints = sport ? shouldAwardPickPoints(sport, displayTeams) : true;
 
   if (!authLoading && !session) {
-    return <Redirect href="/login" />;
+    return <Redirect href="/home" />;
   }
 
   if (!authLoading && !sportLoading && session && !sport) {

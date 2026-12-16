@@ -90,7 +90,7 @@ export default function AuthCallbackScreen() {
     if (session) {
       router.replace('/home');
     } else {
-      router.replace('/login');
+      router.replace('/home');
     }
   }
 
@@ -120,7 +120,7 @@ export default function AuthCallbackScreen() {
               </Text>
             </Pressable>
             {!session ? (
-              <Link href="/login" style={styles.link}>
+              <Link href="/home?auth=sign-in" style={styles.link}>
                 Go to sign in
               </Link>
             ) : null}
@@ -134,7 +134,7 @@ export default function AuthCallbackScreen() {
             <Text style={styles.hint}>
               If you already confirmed, try signing in — it often works even when this page looks wrong.
             </Text>
-            <Pressable style={styles.button} onPress={() => router.replace('/login')}>
+            <Pressable style={styles.button} onPress={() => router.replace('/home?auth=sign-in')}>
               <Text style={styles.buttonText}>Sign in</Text>
             </Pressable>
           </>

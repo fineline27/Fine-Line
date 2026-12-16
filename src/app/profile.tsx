@@ -34,7 +34,7 @@ export default function ProfileScreen() {
   }, [user]);
 
   if (!isLoading && !session) {
-    return <Redirect href="/login" />;
+    return <Redirect href="/home" />;
   }
 
   async function onSaveUsername() {
@@ -57,7 +57,7 @@ export default function ProfileScreen() {
     setSuccess(null);
     try {
       await deleteMyAccount();
-      router.replace('/login');
+      router.replace('/home');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not delete account');
     } finally {
@@ -147,7 +147,7 @@ export default function ProfileScreen() {
           )}
         </View>
 
-        <Pressable style={styles.signOutBtn} onPress={() => void signOut().then(() => router.replace('/login'))}>
+        <Pressable style={styles.signOutBtn} onPress={() => void signOut().then(() => router.replace('/home'))}>
           <Text style={styles.signOutText}>Sign out</Text>
         </Pressable>
 

@@ -41,6 +41,10 @@ export default function SignUpScreen() {
     return <Redirect href="/home" />;
   }
 
+  if (!isLoading && !session) {
+    return <Redirect href="/home?auth=sign-up" />;
+  }
+
   async function onSubmit() {
     if (!acceptedLegal) {
       setError('Please agree to the Terms and Privacy Policy to create an account.');
@@ -67,7 +71,7 @@ export default function SignUpScreen() {
     try {
       await signUp(email.trim(), password, username.trim(), captchaToken);
       setMessage('Account created. You can sign in and start picking.');
-      router.replace('/login');
+      router.replace('/home?auth=sign-in');
     } catch (err) {
       setError(mapSignUpError(err));
       captchaRef.current?.reset();
@@ -147,7 +151,7 @@ export default function SignUpScreen() {
             <Text style={styles.buttonText}>Sign up</Text>
           )}
         </Pressable>
-        <Link href="/login" style={styles.link}>
+        <Link href="/home?auth=sign-in" style={styles.link}>
           Back to sign in
         </Link>
         <LegalFooterLinks compact />

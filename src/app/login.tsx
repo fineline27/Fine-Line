@@ -1,4 +1,4 @@
-import { Link, Redirect, router } from 'expo-router';
+import { Redirect, router } from 'expo-router';
 import { useRef, useState } from 'react';
 import {
   ActivityIndicator,
@@ -14,13 +14,13 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AuthCaptcha, type AuthCaptchaHandle } from '../components/AuthCaptcha';
-import { AuthLandingHero } from '../components/AuthLandingHero';
 import { LegalFooterLinks } from '../components/LegalFooterLinks';
 import { useAuth } from '../contexts/AuthContext';
 import { mapSignInError } from '../lib/authErrors';
 import { isCaptchaConfigured } from '../lib/captcha';
 import { colors } from '../theme/colors';
 
+/** Signed-out visitors browse picks on Home; /login opens the same flow with the sign-in sheet. */
 export default function LoginScreen() {
   const { session, isLoading, signIn } = useAuth();
   const [email, setEmail] = useState('');
@@ -35,6 +35,10 @@ export default function LoginScreen() {
 
   if (!isLoading && session) {
     return <Redirect href="/home" />;
+  }
+
+  if (!isLoading && !session) {
+    return <Redirect href="/home?auth=sign-in" />;
   }
 
   async function onSubmit() {
@@ -72,14 +76,8 @@ export default function LoginScreen() {
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
-          <AuthLandingHero />
-
           <View style={styles.formBlock}>
             <Text style={styles.formTitle}>Sign in</Text>
-            <Text style={styles.formHint}>
-              Free to play · AFL & NBA win-total O/U · browse picks on Home, then sign in to play
-            </Text>
-
             <TextInput
               style={styles.input}
               placeholder="Email"
@@ -112,17 +110,9 @@ export default function LoginScreen() {
               {submitting ? (
                 <ActivityIndicator color="#fff" />
               ) : (
-                <Text style={styles.buttonText}>Sign in & pick sides</Text>
+                <Text style={styles.buttonText}>Sign in</Text>
               )}
             </Pressable>
-
-            <Link href="/sign-up" asChild>
-              <Pressable style={styles.secondaryLink}>
-                <Text style={styles.secondaryLinkText}>
-                  New here? <Text style={styles.secondaryLinkAccent}>Create an account</Text>
-                </Text>
-              </Pressable>
-            </Link>
           </View>
 
           <LegalFooterLinks />
@@ -160,13 +150,7 @@ const styles = StyleSheet.create({
     color: colors.textPrimary,
     fontSize: 24,
     fontWeight: '900',
-  },
-  formHint: {
-    color: colors.textMuted,
-    fontSize: 13,
-    marginTop: 4,
     marginBottom: 16,
-    fontWeight: '500',
   },
   input: {
     backgroundColor: colors.surfaceElevated,
@@ -201,19 +185,5 @@ const styles = StyleSheet.create({
     color: colors.statusNeedsWork,
     marginBottom: 8,
     fontSize: 13,
-  },
-  secondaryLink: {
-    marginTop: 16,
-    paddingVertical: 8,
-    alignItems: 'center',
-  },
-  secondaryLinkText: {
-    color: colors.textSecondary,
-    fontSize: 15,
-    fontWeight: '500',
-  },
-  secondaryLinkAccent: {
-    color: colors.accent,
-    fontWeight: '800',
   },
 });

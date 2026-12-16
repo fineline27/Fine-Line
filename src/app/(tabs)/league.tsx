@@ -73,7 +73,7 @@ export default function LeagueBoardScreen() {
   );
 
   if (!authLoading && !session) {
-    return <Redirect href="/login" />;
+    return <Redirect href="/home" />;
   }
 
   if (!authLoading && !sportLoading && session && !sport) {

@@ -40,7 +40,7 @@ export default function LeagueSetupScreen() {
   const ownsAnyPrivateLeague = privateLeagues.some((l) => canDeleteLeague(l, user?.id));
 
   if (!authLoading && !session) {
-    return <Redirect href="/login" />;
+    return <Redirect href="/home" />;
   }
 
   if (!authLoading && !sportLoading && session && !sport) {
