@@ -115,7 +115,12 @@ export default function OverallLeaderboardScreen() {
           </Pressable>
         </View>
         <View style={styles.guideInHeader}>
-          <OverallFormatsGuide compact defaultExpanded={false} />
+          <OverallFormatsGuide
+            compact
+            defaultExpanded={false}
+            sport={sport}
+            teamCount={displayTeams.length}
+          />
         </View>
       </View>
 
