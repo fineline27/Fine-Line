@@ -46,8 +46,8 @@ export function SportLandingScreen() {
       <View style={styles.inner}>
         <AppTopMenu active="home" />
         <FineLineBrandMark
-          headline="Read the season before it airs."
-          subline="Over/under every win total—all year, one board. Brag when the standings back you up."
+          headline="Think you can call the season?"
+          subline="Every win total. O/U all year. Compete against your friends or go for ultimate glory."
         />
 
         {sortedOptions.map((option) => {
