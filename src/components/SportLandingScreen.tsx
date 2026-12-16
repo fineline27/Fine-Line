@@ -4,6 +4,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AppTopMenu } from './AppTopMenu';
+import { FineLineBrandMark } from './FineLineBrandMark';
 import { useAuth } from '../contexts/AuthContext';
 import { SPORT_OPTIONS, type SportId } from '../contexts/SportContext';
 import { useReturningPlayer } from '../hooks/useReturningPlayer';
@@ -44,11 +45,7 @@ export function SportLandingScreen() {
     <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}>
       <View style={styles.inner}>
         <AppTopMenu active="home" />
-        <Text style={styles.brand}>Fine Line</Text>
-        <Text style={styles.title}>Win-total O/U</Text>
-        <Text style={styles.subtitle}>
-          Pick a sport. Look around. Classic + Stakes scoring — sign up when you want to play.
-        </Text>
+        <FineLineBrandMark tagline="Pick a sport below. Classic + Stakes. Sign up when you're ready." />
 
         {sortedOptions.map((option) => {
           const badge = sportHomeBadge(option);
@@ -121,32 +118,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: 24,
     paddingBottom: 24,
   },
-  brand: {
-    color: colors.textMuted,
-    fontSize: 13,
-    fontWeight: '700',
-    letterSpacing: 1,
-    textTransform: 'uppercase',
-    marginBottom: 8,
-  },
-  title: {
-    color: colors.textPrimary,
-    fontSize: 26,
-    fontWeight: '800',
-    lineHeight: 32,
-  },
-  subtitle: {
-    color: colors.textSecondary,
-    marginTop: 8,
-    marginBottom: 20,
-    lineHeight: 20,
-    fontSize: 14,
-  },
   card: {
     backgroundColor: colors.surface,
     borderRadius: 14,
     padding: 18,
     marginBottom: 12,
+    marginTop: 4,
     borderWidth: 1,
     borderColor: colors.border,
   },
