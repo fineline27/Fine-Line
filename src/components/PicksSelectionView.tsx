@@ -291,7 +291,7 @@ export function PicksSelectionView({
                 {seasonLocked
                   ? firstGameStartedMessage(lockSportId)
                   : selectionEnabled
-                    ? `Pick OVER or UNDER on every team. Saving locks your line (even if it moves later). One card for all leagues — Classic and Stakes share picks; set ×1–×3 for Stakes. Edit until the first game (${lockAtLabel}).`
+                    ? `Pick OVER or UNDER on every team. Saving locks your line (even if it moves later). Classic and Stakes share picks; set ×1–×3 for Stakes. Edit until the first game (${lockAtLabel}).`
                     : `See each team's O/U line. Sign up to pick OVER or UNDER.`}
               </Text>
             </CollapsiblePanel>
