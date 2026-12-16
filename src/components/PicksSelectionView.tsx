@@ -270,7 +270,12 @@ export function PicksSelectionView({
       ListHeaderComponent={
         <>
           {!selectionEnabled && sport ? <PicksGuestAuthStrip sport={sport} /> : null}
-          <OverallFormatsGuide compact defaultExpanded={!selectionEnabled} />
+          <OverallFormatsGuide
+            compact
+            defaultExpanded={!selectionEnabled}
+            sport={sport}
+            teamCount={requiredPicks}
+          />
           {sport === 'AFL' && !seasonLocked ? (
             <AflLineGuidePanel lockAtLabel={lockAtLabel} countdownLabel={countdownLabel} />
           ) : (

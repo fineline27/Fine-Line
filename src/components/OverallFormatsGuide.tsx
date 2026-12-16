@@ -1,7 +1,13 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { classicFormat, formatColors, stakesFormat } from '../content/overallFormats';
+import {
+  formatColors,
+  getClassicFormat,
+  getStakesFormat,
+  resolveFormatTeamCount,
+} from '../content/overallFormats';
+import type { SportId } from '../contexts/SportContext';
 import { colors } from '../theme/colors';
 
 type Props = {
@@ -9,6 +15,8 @@ type Props = {
   compact?: boolean;
   /** Start collapsed so picks list gets more room */
   defaultExpanded?: boolean;
+  sport?: SportId | null;
+  teamCount?: number;
 };
 
 function FormatBlock({
@@ -50,8 +58,22 @@ function FormatBlock({
   );
 }
 
-export function OverallFormatsGuide({ compact = false, defaultExpanded = false }: Props) {
+export function OverallFormatsGuide({
+  compact = false,
+  defaultExpanded = false,
+  sport = null,
+  teamCount = 0,
+}: Props) {
   const [expanded, setExpanded] = useState(defaultExpanded);
+  const resolvedTeamCount = resolveFormatTeamCount(sport, teamCount);
+  const classicFormat = useMemo(
+    () => getClassicFormat(resolvedTeamCount, sport),
+    [resolvedTeamCount, sport],
+  );
+  const stakesFormat = useMemo(
+    () => getStakesFormat(resolvedTeamCount, sport),
+    [resolvedTeamCount, sport],
+  );
 
   return (
     <View style={styles.wrap}>
