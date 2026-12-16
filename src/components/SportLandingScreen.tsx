@@ -6,6 +6,7 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { AppTopMenu } from './AppTopMenu';
 import { FineLineBrandMark, FineLineLandingSubline } from './FineLineBrandMark';
 import { LandingFormatsStrip } from './LandingFormatsStrip';
+import { SiteSeoLandingContent } from './SiteSeoLandingContent';
 import { useAuth } from '../contexts/AuthContext';
 import { SPORT_OPTIONS, type SportId } from '../contexts/SportContext';
 import { useReturningPlayer } from '../hooks/useReturningPlayer';
@@ -14,6 +15,7 @@ import {
   sortSportsForHome,
   sportHomeBadge,
 } from '../lib/sportAvailability';
+import { SITE_SEO } from '../lib/siteSeo';
 import { colors } from '../theme/colors';
 
 const LANDING_SPORTS: SportId[] = ['AFL', 'NBA'];
@@ -59,6 +61,10 @@ export function SportLandingScreen() {
           subline={<FineLineLandingSubline />}
         />
         <LandingFormatsStrip />
+
+        {SITE_SEO.homePreviewBlurb ? (
+          <Text style={styles.previewBlurb}>{SITE_SEO.homePreviewBlurb}</Text>
+        ) : null}
 
         {sortedOptions.map((option) => {
           const badge = sportHomeBadge(option);
@@ -116,6 +122,8 @@ export function SportLandingScreen() {
             <Text style={styles.myPicksText}>My picks</Text>
           </Pressable>
         )}
+
+        <SiteSeoLandingContent />
       </ScrollView>
     </SafeAreaView>
   );
@@ -132,6 +140,15 @@ const styles = StyleSheet.create({
   scrollContent: {
     paddingHorizontal: 24,
     paddingTop: 0,
+  },
+  previewBlurb: {
+    color: colors.textMuted,
+    fontSize: 14,
+    lineHeight: 21,
+    fontWeight: '500',
+    marginTop: 12,
+    marginBottom: 4,
+    maxWidth: 560,
   },
   card: {
     backgroundColor: colors.surface,
