@@ -1,7 +1,7 @@
 import { Link, router } from 'expo-router';
 import { useMemo } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppTopMenu } from './AppTopMenu';
 import { FineLineBrandMark, FineLineLandingSubline } from './FineLineBrandMark';
@@ -34,6 +34,9 @@ function badgeLabel(kind: ReturnType<typeof sportHomeBadge>): string | null {
 export function SportLandingScreen() {
   const { session } = useAuth();
   const { isReturning } = useReturningPlayer();
+  const insets = useSafeAreaInsets();
+  /** Tab bar + home indicator — keep Sign up / Log in reachable on small screens */
+  const scrollBottomPad = 24 + Math.max(insets.bottom, 8);
 
   const landingOptions = useMemo(() => {
     const byId = new Map(SPORT_OPTIONS.map((o) => [o.id, o]));
@@ -44,7 +47,12 @@ export function SportLandingScreen() {
 
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}>
-      <View style={styles.inner}>
+      <ScrollView
+        style={styles.scroll}
+        contentContainerStyle={[styles.scrollContent, { paddingBottom: scrollBottomPad }]}
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
+      >
         <AppTopMenu active="home" />
         <FineLineBrandMark
           headline="Think you can call the season?"
@@ -108,7 +116,7 @@ export function SportLandingScreen() {
             <Text style={styles.myPicksText}>My picks</Text>
           </Pressable>
         )}
-      </View>
+      </ScrollView>
     </SafeAreaView>
   );
 }
@@ -118,10 +126,12 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: colors.background,
   },
-  inner: {
+  scroll: {
     flex: 1,
+  },
+  scrollContent: {
     paddingHorizontal: 24,
-    paddingBottom: 24,
+    paddingTop: 0,
   },
   card: {
     backgroundColor: colors.surface,
