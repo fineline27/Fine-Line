@@ -45,12 +45,11 @@ export function getClassicFormat(
   const units = teamLabel(sport, count);
   return {
     title: 'Classic',
-    tagline: 'Original overall & your league',
+    tagline: '1 point per correct pick',
     bullets: [
-      `Same ${units} season O/U picks (OVER or UNDER); each pick locks the line at save time.`,
-      '+1 per pick that’s on track or already won; 0 if off track or the pick is lost.',
-      'Worldwide Classic rank; close scores tiebreak with bonus picks (MVP, champion, ROY).',
-      'Private leagues score Classic only.',
+      `O/U on all ${units}; line locks when you save.`,
+      'On track or won: +1. Off track or lost: 0.',
+      'Overall leaderboard; bonus picks break ties. Leagues use Classic only.',
     ],
   } as const;
 }
@@ -63,12 +62,11 @@ export function getStakesFormat(
   const units = teamLabel(sport, count);
   return {
     title: 'Stakes',
-    tagline: 'Separate overall — higher risk, higher reward',
+    tagline: 'Higher risk, separate leaderboard',
     bullets: [
-      `Same ${units} O/U picks — Classic and Stakes share one pick per team.`,
-      'Set a stake of 1, 2, or 3 on each team you’ve picked.',
-      'On track or won: +stake. Off track or lost: −stake.',
-      'Own leaderboard — no bonus tiebreak.',
+      `Same ${units} picks as Classic — one O/U per team.`,
+      'Choose stake 1, 2, or 3 on each pick.',
+      'On track or won: +stake. Off track or lost: −stake. No bonus tiebreak.',
     ],
   } as const;
 }
