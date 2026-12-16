@@ -1,9 +1,10 @@
-import { router, useLocalSearchParams } from 'expo-router';
+import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback } from 'react';
 
 import { HomeAuthOverlay } from '../../components/HomeAuthOverlay';
-import { PicksSelectionView } from '../../components/PicksSelectionView';
+import { SportLandingScreen } from '../../components/SportLandingScreen';
 import { useAuth } from '../../contexts/AuthContext';
+import { useSport } from '../../contexts/SportContext';
 
 function parseAuthParam(value: string | string[] | undefined): 'sign-in' | 'sign-up' | null {
   const raw = Array.isArray(value) ? value[0] : value;
@@ -15,18 +16,24 @@ function parseAuthParam(value: string | string[] | undefined): 'sign-in' | 'sign
 
 export default function HomeTabScreen() {
   const { session, isLoading: authLoading } = useAuth();
+  const { clearSport } = useSport();
   const params = useLocalSearchParams<{ auth?: string | string[] }>();
   const authMode = parseAuthParam(params.auth);
   const closeAuth = useCallback(() => {
     router.replace('/home');
   }, []);
 
+  useFocusEffect(
+    useCallback(() => {
+      if (!session) {
+        void clearSport();
+      }
+    }, [session, clearSport]),
+  );
+
   return (
     <>
-      <PicksSelectionView
-        menuActive="home"
-        selectionEnabled={!authLoading && Boolean(session)}
-      />
+      <SportLandingScreen />
       {!authLoading && !session && authMode ? (
         <HomeAuthOverlay mode={authMode} onClose={closeAuth} />
       ) : null}

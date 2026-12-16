@@ -49,12 +49,15 @@ type Props = {
   selectionEnabled: boolean;
   /** When true, signed-in users without a sport are sent to Home to choose one. */
   requireSport?: boolean;
+  /** Sport preview from landing — fixed sport, no switcher chips. */
+  hideSportSwitcher?: boolean;
 };
 
 export function PicksSelectionView({
   menuActive,
   selectionEnabled,
   requireSport = false,
+  hideSportSwitcher = false,
 }: Props) {
   const { session, isLoading: authLoading } = useAuth();
   const { sport, isLoading: sportLoading } = useSport();
@@ -262,7 +265,7 @@ export function PicksSelectionView({
       }}
       ListHeaderComponent={
         <>
-          {!selectionEnabled ? <PicksGuestAuthStrip /> : null}
+          {!selectionEnabled && sport ? <PicksGuestAuthStrip sport={sport} /> : null}
           <OverallFormatsGuide compact defaultExpanded={false} />
           {sport === 'AFL' && !seasonLocked ? (
             <AflLineGuidePanel lockAtLabel={lockAtLabel} countdownLabel={countdownLabel} />
@@ -438,6 +441,7 @@ export function PicksSelectionView({
         menuActive={menuActive}
         guestPreview={!selectionEnabled}
         navigateSportToPicks={selectionEnabled && menuActive === 'picks'}
+        hideSportSwitcher={hideSportSwitcher}
       />
 
       {selectionEnabled && picksError ? <Text style={styles.pickError}>{picksError}</Text> : null}

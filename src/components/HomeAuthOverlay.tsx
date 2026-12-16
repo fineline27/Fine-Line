@@ -28,9 +28,11 @@ type Mode = 'sign-in' | 'sign-up';
 type Props = {
   mode: Mode;
   onClose: () => void;
+  /** Where to send the user after a successful sign-in (defaults to Home). */
+  successHref?: Href;
 };
 
-export function HomeAuthOverlay({ mode: initialMode, onClose }: Props) {
+export function HomeAuthOverlay({ mode: initialMode, onClose, successHref = '/home' }: Props) {
   const { signIn, signUp } = useAuth();
   const [mode, setMode] = useState<Mode>(initialMode);
   const [email, setEmail] = useState('');
@@ -59,7 +61,7 @@ export function HomeAuthOverlay({ mode: initialMode, onClose }: Props) {
     setError(null);
     try {
       await signIn(email.trim(), password, captchaToken);
-      router.replace('/home');
+      router.replace(successHref);
     } catch (err) {
       setError(mapSignInError(err));
       captchaRef.current?.reset();

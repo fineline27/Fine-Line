@@ -37,6 +37,7 @@ type Props = {
   /** Home preview for signed-out users: sport switcher only, no ranks. */
   guestPreview?: boolean;
   navigateSportToPicks?: boolean;
+  hideSportSwitcher?: boolean;
 };
 
 function formatRank({ rank, totalPlayers, loading }: RankBlock, awardPoints = true): string {
@@ -70,6 +71,7 @@ export function LeagueHeader({
   menuActive = 'picks',
   guestPreview = false,
   navigateSportToPicks = true,
+  hideSportSwitcher = false,
 }: Props) {
   const selectionSummary = formatOverUnderSelections(pickOverCount, pickUnderCount);
   const leagueRankText = !picksSubmitted ? 'Locked' : awardPoints ? formatRank(league) : '—';
@@ -91,7 +93,9 @@ export function LeagueHeader({
           <Text style={styles.tagline}>
             {sport ? `${sport} season O/U` : 'Season O/U standings'}
           </Text>
-          <SportSwitcher navigateToPicks={navigateSportToPicks} />
+          {hideSportSwitcher ? null : (
+            <SportSwitcher navigateToPicks={navigateSportToPicks} />
+          )}
 
           {guestPreview ? (
             <Text style={styles.guestPreviewHint}>

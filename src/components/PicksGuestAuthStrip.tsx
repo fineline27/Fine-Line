@@ -1,22 +1,28 @@
 import { Link } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
+import type { SportId } from '../contexts/SportContext';
 import { colors } from '../theme/colors';
 
+type Props = {
+  sport: SportId;
+};
+
 /** Compact CTA above the team list — keeps picks visible without a full auth wall. */
-export function PicksGuestAuthStrip() {
+export function PicksGuestAuthStrip({ sport }: Props) {
+  const browseBase = `/browse/${sport}`;
   return (
     <View style={styles.wrap}>
       <Text style={styles.text} numberOfLines={2}>
         Tap OVER / UNDER on any team after you sign in — browse the full card below.
       </Text>
       <View style={styles.actions}>
-        <Link href="/home?auth=sign-up" asChild>
+        <Link href={`${browseBase}?auth=sign-up`} asChild>
           <Pressable style={styles.primary}>
             <Text style={styles.primaryText}>Sign up</Text>
           </Pressable>
         </Link>
-        <Link href="/home?auth=sign-in" asChild>
+        <Link href={`${browseBase}?auth=sign-in`} asChild>
           <Pressable style={styles.secondary}>
             <Text style={styles.secondaryText}>Log in</Text>
           </Pressable>
