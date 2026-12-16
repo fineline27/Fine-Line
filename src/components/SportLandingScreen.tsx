@@ -8,23 +8,22 @@ import { useAuth } from '../contexts/AuthContext';
 import { SPORT_OPTIONS, type SportId } from '../contexts/SportContext';
 import { useReturningPlayer } from '../hooks/useReturningPlayer';
 import {
-  isSportPicksOpen,
   landingSportDescription,
   sortSportsForHome,
   sportHomeBadge,
 } from '../lib/sportAvailability';
 import { colors } from '../theme/colors';
 
-const LANDING_SPORT_ORDER: SportId[] = ['AFL', 'NBA', 'NFL'];
+const LANDING_SPORTS: SportId[] = ['AFL', 'NBA'];
 
-function badgeLabel(kind: ReturnType<typeof sportHomeBadge> | 'coming_soon'): string | null {
+function badgeLabel(kind: ReturnType<typeof sportHomeBadge>): string | null {
   switch (kind) {
     case 'coming_soon':
-      return 'Coming soon';
+      return 'Soon';
     case 'season_locked':
-      return 'Season locked';
+      return 'Locked';
     case 'pick_now':
-      return 'Pick now';
+      return 'Open';
     default:
       return null;
   }
@@ -36,38 +35,26 @@ export function SportLandingScreen() {
 
   const landingOptions = useMemo(() => {
     const byId = new Map(SPORT_OPTIONS.map((o) => [o.id, o]));
-    return LANDING_SPORT_ORDER.map((id) => byId.get(id)).filter(Boolean) as typeof SPORT_OPTIONS;
+    return LANDING_SPORTS.map((id) => byId.get(id)).filter(Boolean) as typeof SPORT_OPTIONS;
   }, []);
 
   const sortedOptions = useMemo(() => sortSportsForHome(landingOptions), [landingOptions]);
-
-  function openSportPreview(id: SportId) {
-    router.push(`/browse/${id}`);
-  }
 
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}>
       <View style={styles.inner}>
         <AppTopMenu active="home" />
         <Text style={styles.brand}>Fine Line</Text>
-        <Text style={styles.title}>Season win-total O/U</Text>
-        <Text style={styles.subtitle}>
-          Choose a sport to preview the full pick card — lines, teams, and format. Sign up free to
-          lock OVER / UNDER and join the overall pool.
-        </Text>
+        <Text style={styles.title}>Win-total O/U</Text>
+        <Text style={styles.subtitle}>Pick a sport. Look around. Sign up when you want to play.</Text>
 
         {sortedOptions.map((option) => {
-          const isNfl = option.id === 'NFL';
-          const badge =
-            isNfl || !option.available
-              ? 'coming_soon'
-              : sportHomeBadge(option);
+          const badge = sportHomeBadge(option);
           const badgeText = badgeLabel(badge);
-          const picksOpen = option.available && isSportPicksOpen(option.id);
           return (
             <Pressable
               key={option.id}
-              onPress={() => openSportPreview(option.id)}
+              onPress={() => router.push(`/browse/${option.id}`)}
               style={({ pressed }) => [
                 styles.card,
                 badge === 'pick_now' && styles.cardRecommended,
@@ -84,24 +71,17 @@ export function SportLandingScreen() {
                       badge === 'season_locked' && styles.seasonLockedBadge,
                     ]}
                   >
-                    <Text
-                      style={[styles.lockText, badge === 'pick_now' && styles.pickNowText]}
-                    >
+                    <Text style={[styles.lockText, badge === 'pick_now' && styles.pickNowText]}>
                       {badgeText}
                     </Text>
                   </View>
                 ) : (
-                  <Text style={styles.selectHint}>Preview</Text>
+                  <Text style={styles.selectHint}>View</Text>
                 )}
               </View>
               <Text style={styles.cardDesc}>
                 {landingSportDescription(option, isReturning)}
               </Text>
-              {picksOpen ? (
-                <Text style={styles.newUserHint}>Tap to browse picks · sign up to play</Text>
-              ) : isNfl ? (
-                <Text style={styles.newUserHint}>Tap for a sneak peek</Text>
-              ) : null}
             </Pressable>
           );
         })}
@@ -110,7 +90,7 @@ export function SportLandingScreen() {
           <View style={styles.authRow}>
             <Link href="/home?auth=sign-up" asChild>
               <Pressable style={styles.signUpBtn}>
-                <Text style={styles.signUpText}>Sign up free</Text>
+                <Text style={styles.signUpText}>Sign up</Text>
               </Pressable>
             </Link>
             <Link href="/home?auth=sign-in" asChild>
@@ -121,7 +101,7 @@ export function SportLandingScreen() {
           </View>
         ) : (
           <Pressable onPress={() => router.push('/')} style={styles.myPicksLink}>
-            <Text style={styles.myPicksText}>Go to My picks</Text>
+            <Text style={styles.myPicksText}>My picks</Text>
           </Pressable>
         )}
       </View>
@@ -155,8 +135,8 @@ const styles = StyleSheet.create({
   },
   subtitle: {
     color: colors.textSecondary,
-    marginTop: 10,
-    marginBottom: 22,
+    marginTop: 8,
+    marginBottom: 20,
     lineHeight: 20,
     fontSize: 14,
   },
@@ -217,12 +197,6 @@ const styles = StyleSheet.create({
   },
   pickNowText: {
     color: colors.statusOnTrack,
-  },
-  newUserHint: {
-    marginTop: 8,
-    color: colors.statusOnTrack,
-    fontSize: 12,
-    fontWeight: '700',
   },
   authRow: {
     flexDirection: 'row',

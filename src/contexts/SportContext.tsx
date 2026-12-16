@@ -114,11 +114,6 @@ export function SportProvider({ children }: { children: React.ReactNode }) {
         return;
       }
       if (!userId) {
-        if (next === 'NFL') {
-          setSavedSportState(next);
-          setSportState(next);
-          return;
-        }
         if (!option.available) {
           return;
         }

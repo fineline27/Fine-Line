@@ -13,9 +13,7 @@ export function PicksGuestAuthStrip({ sport }: Props) {
   const browseBase = `/browse/${sport}`;
   return (
     <View style={styles.wrap}>
-      <Text style={styles.text} numberOfLines={2}>
-        Tap OVER / UNDER on any team after you sign in — browse the full card below.
-      </Text>
+      <Text style={styles.text}>Sign in to save your picks.</Text>
       <View style={styles.actions}>
         <Link href={`${browseBase}?auth=sign-up`} asChild>
           <Pressable style={styles.primary}>

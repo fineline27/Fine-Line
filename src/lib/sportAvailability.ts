@@ -38,26 +38,22 @@ export function sportHomeBadge(
   return 'pick_now';
 }
 
-/** Landing page: every sport is listed; tap through to preview picks (NFL is coming-soon). */
+/** Landing page sports shown to new visitors. */
 export function isSportListedOnLanding(sport: SportId): boolean {
-  return sport === 'AFL' || sport === 'NBA' || sport === 'NFL';
+  return sport === 'AFL' || sport === 'NBA';
 }
 
 export function landingSportDescription(
   option: { id: SportId; available: boolean; description: string },
-  isReturning: boolean,
+  _isReturning: boolean,
 ): string {
-  if (option.id === 'NFL') {
-    return '32 teams · win-total O/U · launching soon — preview what’s coming';
-  }
-  if (option.id === 'NBA' && !isSportPicksOpen('NBA')) {
-    return '30 teams · season in progress · browse lines · picks locked for new seasons';
+  if (option.id === 'AFL') {
+    return isSportPicksOpen('AFL') ? '18 clubs · season O/U' : option.description;
   }
   if (option.id === 'NBA') {
-    return '30 teams · browse every line now · returning players pick after sign-in';
-  }
-  if (option.id === 'AFL' && isSportPicksOpen('AFL')) {
-    return '18 clubs · tap to preview the full card · sign up to lock OVER / UNDER';
+    return isSportPicksOpen('NBA')
+      ? '30 teams · browse lines (pick if you played before)'
+      : '30 teams · lines & standings';
   }
   return option.description;
 }

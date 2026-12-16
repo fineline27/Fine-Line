@@ -121,9 +121,7 @@ export function HomeAuthOverlay({ mode: initialMode, onClose, successHref = '/ho
               </Pressable>
             </View>
             <Text style={styles.sheetHint}>
-              {isSignIn
-                ? 'Your pick card is waiting — sign in to lock OVER / UNDER and join the pool.'
-                : 'Free account · username on leaderboards · pick AFL win totals now.'}
+              {isSignIn ? 'Sign in to save picks.' : 'Free account. Pick AFL or NBA win totals.'}
             </Text>
 
             {isSignIn ? (
@@ -219,7 +217,7 @@ export function HomeAuthOverlay({ mode: initialMode, onClose, successHref = '/ho
               {submitting ? (
                 <ActivityIndicator color="#fff" />
               ) : (
-                <Text style={styles.buttonText}>{isSignIn ? 'Sign in & pick sides' : 'Sign up'}</Text>
+                <Text style={styles.buttonText}>{isSignIn ? 'Sign in' : 'Sign up'}</Text>
               )}
             </Pressable>
 

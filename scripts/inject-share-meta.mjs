@@ -22,7 +22,6 @@ const SITEMAP_PATHS = [
   '/home',
   '/browse/AFL',
   '/browse/NBA',
-  '/browse/NFL',
   '/login',
   '/sign-up',
   '/privacy',
