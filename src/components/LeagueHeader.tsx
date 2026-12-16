@@ -84,6 +84,71 @@ export function LeagueHeader({
     ? `${myScore} pts · ${leagueName ?? 'League'}`
     : `${selectionSummary} · ${leagueName ?? 'League'}`;
 
+  const statsStrip = guestPreview ? (
+    <View style={styles.statsStrip}>
+      <View style={styles.statCellClassic}>
+        <Text style={styles.statLabelClassic}>Classic</Text>
+        <Text style={styles.statRankClassic}>1 pt</Text>
+        <Text style={styles.statMeta}>Per correct pick</Text>
+      </View>
+      <View style={styles.statCellStakes}>
+        <Text style={styles.statLabelStakes}>Stakes</Text>
+        <Text style={styles.statRankStakes}>×1–×3</Text>
+        <Text style={styles.statMetaStakes}>Stake per team</Text>
+      </View>
+      <View style={styles.statCellLeague}>
+        <Text style={styles.statLabelLeague}>Overall</Text>
+        <Text style={styles.statRankLeague}>—</Text>
+        <Text style={styles.statMeta} numberOfLines={2}>
+          Same picks · sign up to play
+        </Text>
+      </View>
+    </View>
+  ) : (
+    <View style={styles.statsStrip}>
+      <Pressable
+        style={styles.statCellClassic}
+        onPress={() => router.push('/overall-leaderboard?mode=classic')}
+      >
+        <Text style={styles.statLabelClassic}>Classic</Text>
+        {overall.loading ? (
+          <ActivityIndicator color={formatColors.classic} size="small" />
+        ) : (
+          <Text style={styles.statRankClassic}>{formatRank(overall, awardPoints)}</Text>
+        )}
+        <Text style={styles.statMeta}>{classicMeta}</Text>
+      </Pressable>
+
+      <Pressable
+        style={styles.statCellStakes}
+        onPress={() => router.push('/overall-leaderboard?mode=stakes')}
+      >
+        <Text style={styles.statLabelStakes}>Stakes</Text>
+        {overallStakes.loading ? (
+          <ActivityIndicator color={formatColors.stakes} size="small" />
+        ) : (
+          <Text style={styles.statRankStakes}>{formatRank(overallStakes, awardPoints)}</Text>
+        )}
+        <Text style={styles.statMetaStakes}>{stakesMeta}</Text>
+      </Pressable>
+
+      <View style={styles.statCellLeague}>
+        <Text style={styles.statLabelLeague}>{leagueColumnLabel}</Text>
+        {league.loading ? (
+          <ActivityIndicator color={colors.accent} size="small" />
+        ) : (
+          <Text style={styles.statRankLeague}>{leagueRankText}</Text>
+        )}
+        <Text style={styles.statMeta} numberOfLines={2}>
+          {leagueMeta}
+          {' · '}
+          {pickCount}/{teamCount || 30}
+          {picksSubmitted ? ' ✓' : ''}
+        </Text>
+      </View>
+    </View>
+  );
+
   return (
     <View style={styles.container}>
       <AppTopMenu active={menuActive} />
@@ -98,53 +163,10 @@ export function LeagueHeader({
           )}
 
           {guestPreview ? (
-            <Text style={styles.guestPreviewHint}>Preview — sign up to play</Text>
+            <Text style={styles.guestPreviewHint}>Preview — sign up to save picks</Text>
           ) : null}
 
-          {!guestPreview ? (
-          <View style={styles.statsStrip}>
-            <Pressable
-              style={styles.statCellClassic}
-              onPress={() => router.push('/overall-leaderboard?mode=classic')}
-            >
-              <Text style={styles.statLabelClassic}>Classic</Text>
-              {overall.loading ? (
-                <ActivityIndicator color={formatColors.classic} size="small" />
-              ) : (
-                <Text style={styles.statRankClassic}>{formatRank(overall, awardPoints)}</Text>
-              )}
-              <Text style={styles.statMeta}>{classicMeta}</Text>
-            </Pressable>
-
-            <Pressable
-              style={styles.statCellStakes}
-              onPress={() => router.push('/overall-leaderboard?mode=stakes')}
-            >
-              <Text style={styles.statLabelStakes}>Stakes</Text>
-              {overallStakes.loading ? (
-                <ActivityIndicator color={formatColors.stakes} size="small" />
-              ) : (
-                <Text style={styles.statRankStakes}>{formatRank(overallStakes, awardPoints)}</Text>
-              )}
-              <Text style={styles.statMetaStakes}>{stakesMeta}</Text>
-            </Pressable>
-
-            <View style={styles.statCellLeague}>
-              <Text style={styles.statLabelLeague}>{leagueColumnLabel}</Text>
-              {league.loading ? (
-                <ActivityIndicator color={colors.accent} size="small" />
-              ) : (
-                <Text style={styles.statRankLeague}>{leagueRankText}</Text>
-              )}
-              <Text style={styles.statMeta} numberOfLines={2}>
-                {leagueMeta}
-                {' · '}
-                {pickCount}/{teamCount || 30}
-                {picksSubmitted ? ' ✓' : ''}
-              </Text>
-            </View>
-          </View>
-          ) : null}
+          {statsStrip}
         </View>
       </View>
     </View>

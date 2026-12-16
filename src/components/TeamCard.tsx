@@ -276,7 +276,7 @@ export function TeamCard({
         disabled={interactionBlocked}
         onSelect={(side) => void requestPick(side)}
       />
-      {pick && onConfidenceChange ? (
+      {onConfidenceChange && (pick || selectionDisabled) ? (
         <ConfidenceSelector
           value={confidence}
           disabled={interactionBlocked || saving}

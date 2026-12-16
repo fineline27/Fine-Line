@@ -46,7 +46,9 @@ export function SportLandingScreen() {
         <AppTopMenu active="home" />
         <Text style={styles.brand}>Fine Line</Text>
         <Text style={styles.title}>Win-total O/U</Text>
-        <Text style={styles.subtitle}>Pick a sport. Look around. Sign up when you want to play.</Text>
+        <Text style={styles.subtitle}>
+          Pick a sport. Look around. Classic + Stakes scoring — sign up when you want to play.
+        </Text>
 
         {sortedOptions.map((option) => {
           const badge = sportHomeBadge(option);
