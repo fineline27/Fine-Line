@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { Platform, StyleSheet, Text, View } from 'react-native';
 
 import { colors } from '../theme/colors';
@@ -5,9 +6,21 @@ import { colors } from '../theme/colors';
 type Props = {
   /** Primary line under the wordmark. */
   headline?: string;
-  /** Optional second line (slightly softer). */
-  subline?: string;
+  /** Optional supporting copy (string or rich text). */
+  subline?: ReactNode;
 };
+
+export function FineLineLandingSubline() {
+  return (
+    <Text style={styles.sublineBlock}>
+      <Text style={styles.sublinePop}>Every win total. </Text>
+      <Text style={styles.sublineAccent}>O/U all year.</Text>
+      {'\n'}
+      <Text style={styles.sublinePop}>Compete against your friends or go for </Text>
+      <Text style={styles.sublineGlory}>ultimate glory.</Text>
+    </Text>
+  );
+}
 
 export function FineLineBrandMark({ headline, subline }: Props) {
   return (
@@ -26,7 +39,13 @@ export function FineLineBrandMark({ headline, subline }: Props) {
         </View>
       </View>
       {headline ? <Text style={styles.headline}>{headline}</Text> : null}
-      {subline ? <Text style={styles.subline}>{subline}</Text> : null}
+      {subline ? (
+        typeof subline === 'string' ? (
+          <Text style={styles.sublinePlain}>{subline}</Text>
+        ) : (
+          subline
+        )
+      ) : null}
     </View>
   );
 }
@@ -110,11 +129,50 @@ const styles = StyleSheet.create({
     marginTop: 14,
     maxWidth: 440,
   },
-  subline: {
+  sublinePlain: {
     color: colors.textSecondary,
     fontSize: 14,
     lineHeight: 20,
     marginTop: 8,
     maxWidth: 440,
+  },
+  sublineBlock: {
+    marginTop: 12,
+    maxWidth: 440,
+    fontSize: Platform.select({ web: 20, default: 18 }) ?? 18,
+    lineHeight: Platform.select({ web: 28, default: 26 }) ?? 26,
+    letterSpacing: -0.2,
+  },
+  sublinePop: {
+    color: colors.textPrimary,
+    fontWeight: '800',
+  },
+  sublineAccent: {
+    color: colors.accent,
+    fontWeight: '900',
+    fontSize: Platform.select({ web: 22, default: 20 }) ?? 20,
+    letterSpacing: 0.5,
+    ...Platform.select({
+      web: {
+        textShadowColor: 'rgba(59, 130, 246, 0.55)',
+        textShadowOffset: { width: 0, height: 0 },
+        textShadowRadius: 12,
+      },
+      default: {},
+    }),
+  },
+  sublineGlory: {
+    color: colors.statusOnTrack,
+    fontWeight: '900',
+    fontSize: Platform.select({ web: 22, default: 20 }) ?? 20,
+    letterSpacing: -0.3,
+    ...Platform.select({
+      web: {
+        textShadowColor: 'rgba(34, 197, 94, 0.45)',
+        textShadowOffset: { width: 0, height: 0 },
+        textShadowRadius: 10,
+      },
+      default: {},
+    }),
   },
 });
