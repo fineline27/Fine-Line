@@ -5,6 +5,12 @@
   "redirects": [
     {
       "source": "/:path*",
+      "has": [{ "type": "host", "value": "finelinesport.vercel.app" }],
+      "destination": "https://www.finelinesport.com/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/:path*",
       "has": [{ "type": "host", "value": "finelinesports.vercel.app" }],
       "destination": "https://www.finelinesport.com/:path*",
       "permanent": true

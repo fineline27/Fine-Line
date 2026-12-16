@@ -253,25 +253,27 @@ Web go-live does **not** require mobile stores. For native apps later, use [EAS 
 
 ## Part J — Google Search (findable on Google)
 
-The web build adds **`robots.txt`**, **`sitemap.xml`**, and SEO meta tags (title, description, canonical, JSON-LD) via `npm run build:web` → `scripts/inject-share-meta.mjs`. Set **`EXPO_PUBLIC_SITE_URL`** to your live origin (e.g. `https://finelinesports.vercel.app`) before deploy so the sitemap and canonical URLs match.
+The web build adds **`robots.txt`**, **`sitemap.xml`**, and SEO meta tags (title, description, canonical, JSON-LD) via `npm run build:web` → `scripts/inject-share-meta.mjs`. Set **`EXPO_PUBLIC_SITE_URL`** to your canonical origin **`https://www.finelinesport.com`** before deploy so the sitemap and canonical URLs match your custom domain (not the `*.vercel.app` preview URL).
 
 **You still need to request indexing** — Google does not list new sites automatically.
 
 1. **Deploy** the latest code to Vercel (so `/robots.txt` and `/sitemap.xml` return text/XML, not the app shell).
-2. Open [Google Search Console](https://search.google.com/search-console) → **Add property** → **URL prefix** → `https://finelinesports.vercel.app`.
+2. Open [Google Search Console](https://search.google.com/search-console) → **Add property** → **URL prefix** → `https://www.finelinesport.com`.
 3. **Verify ownership** (pick one method):
-   - **HTML file (recommended):** In Search Console, choose **HTML file** → **Download** the file (name like `googleXXXXXXXX.html`). Do **not** open and re-save it in a text editor. Put the **exact** downloaded file in the repo folder **`public/`**, commit, deploy. After deploy, open `https://finelinesports.vercel.app/googleXXXXXXXX.html` in the browser — you must see **one line** of plain text (`google-site-verification: google….html`), **not** the Fine Line app. If you see the app, the file is not being served (see troubleshooting below). Then click **Verify** in Search Console.
+   - **HTML file (recommended):** In Search Console, choose **HTML file** → **Download** the file (name like `googleXXXXXXXX.html`). Do **not** open and re-save it in a text editor. Put the **exact** downloaded file in the repo folder **`public/`**, commit, deploy. After deploy, open `https://www.finelinesport.com/googleXXXXXXXX.html` in the browser — you must see **one line** of plain text (`google-site-verification: google….html`), **not** the Fine Line app. If you see the app, the file is not being served (see troubleshooting below). Then click **Verify** in Search Console.
    - **HTML meta tag:** Search Console → **HTML tag** → copy the `content="…"` token only. On Vercel add env **`EXPO_PUBLIC_GOOGLE_SITE_VERIFICATION`** = that token → **Redeploy**. Verify in Search Console.
    - **DNS:** If you use a custom domain, add the TXT record Google gives you at your registrar.
-4. **Sitemaps** → submit `https://finelinesports.vercel.app/sitemap.xml`.
-5. **URL inspection** → paste `https://finelinesports.vercel.app/` → **Request indexing** (do the same for `/login` if you want).
+4. **Sitemaps** → submit `https://www.finelinesport.com/sitemap.xml`.
+5. **URL inspection** → paste `https://www.finelinesport.com/` → **Request indexing** (do the same for `/guides/…` if you want).
 6. Wait **days to a few weeks** for first results. Ranking for competitive terms (e.g. “NBA picks”) takes content and links; you will show up sooner for **“Fine Line sport win totals”** or your exact domain once indexed.
 
 **Help ranking:** link to the site from social bios, Reddit posts, league group chats; keep **`/privacy`** and **`/terms`** live (trust signals). Edit **`src/content/site-seo.json`** (title, description, keywords, landing copy) before deploy — `npm run build:web` injects that into `dist/index.html`, static **`/guides/*`** pages, `robots.txt`, and `sitemap.xml`.
 
 **If rankings dropped after a redesign**
 
-- **One canonical hostname:** Production should use **`https://www.finelinesport.com`** everywhere. Set Vercel **`EXPO_PUBLIC_SITE_URL`** to that origin (not `finelinesports.vercel.app`). The build redirects `finelinesports.vercel.app` → the custom domain so Google does not split signals across two URLs.
+- **One canonical hostname:** Production should use **`https://www.finelinesport.com`** everywhere. Set Vercel **`EXPO_PUBLIC_SITE_URL`** to that origin (not a `*.vercel.app` URL). The build redirects both **`finelinesport.vercel.app`** and legacy **`finelinesports.vercel.app`** → the custom domain so Google does not split signals across hostnames.
+
+**Align the Vercel subdomain with `finelinesport.com`:** In [Vercel](https://vercel.com) → your production project → **Settings** → **General** → **Project Name**, rename to `finelinesport` (if that subdomain is free you get **`finelinesport.vercel.app`**). Redeploy once. Keep the legacy `finelinesports` redirect in `vercel.json` in case old links or search results still use it. For SEO, treat **`www.finelinesport.com`** as the only public URL you share.
 - **Search Console property:** Verify **`https://www.finelinesport.com`** (URL prefix), submit **`https://www.finelinesport.com/sitemap.xml`**, then **URL inspection** → Request indexing for `/`, `/home`, and each **`/guides/…`** page.
 - **Check indexing:** Search **`site:finelinesport.com`**. If you see few or no Fine Line pages, meta tags alone will not restore rankings — fix indexing first.
 - **Query mismatch:** You may have ranked #3 for a **branded or long-tail** query (e.g. “fine line nba win totals”) while broad terms (“NBA picks”, “win totals odds”) are dominated by Vegas Insider, FanDuel, etc. Track the exact query in Search Console → Performance.
