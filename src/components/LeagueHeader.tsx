@@ -1,8 +1,9 @@
 import { router } from 'expo-router';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { AppTopMenu, type AppTopMenuActive } from './AppTopMenu';
 import { SportSwitcher } from './SportSwitcher';
+import { StakesFlameIcon, StakesLabel } from './StakesLabel';
 import { formatColors } from '../content/overallFormats';
 import { formatOverUnderSelections } from '../lib/pickSelectionSummary';
 import { colors } from '../theme/colors';
@@ -92,9 +93,9 @@ export function LeagueHeader({
         <Text style={styles.statMeta}>Per correct pick</Text>
       </View>
       <View style={styles.statCellStakes}>
-        <Text style={styles.statLabelStakes}>Stakes</Text>
-        <Text style={styles.statRankStakes}>×1–×3</Text>
-        <Text style={styles.statMetaStakes}>Stake per team</Text>
+        <StakesLabel uppercase flame style={styles.statLabelStakes} />
+        <StakesFlameIcon size={24} />
+        <Text style={styles.statMetaStakes}>Higher risk, higher reward</Text>
       </View>
       <View style={styles.statCellLeague}>
         <Text style={styles.statLabelLeague}>Overall</Text>
@@ -123,7 +124,7 @@ export function LeagueHeader({
         style={styles.statCellStakes}
         onPress={() => router.push('/overall-leaderboard?mode=stakes')}
       >
-        <Text style={styles.statLabelStakes}>Stakes</Text>
+        <StakesLabel uppercase flame style={styles.statLabelStakes} />
         {overallStakes.loading ? (
           <ActivityIndicator color={formatColors.stakes} size="small" />
         ) : (
@@ -233,6 +234,17 @@ const styles = StyleSheet.create({
     ...statCellBase,
     backgroundColor: formatColors.stakesBg,
     borderColor: formatColors.stakesBorder,
+    ...Platform.select({
+      web: {
+        boxShadow: '0 0 14px rgba(249, 115, 22, 0.25)',
+      },
+      default: {
+        shadowColor: '#f97316',
+        shadowOpacity: 0.35,
+        shadowRadius: 8,
+        shadowOffset: { width: 0, height: 0 },
+      },
+    }),
   },
   statCellLeague: {
     ...statCellBase,

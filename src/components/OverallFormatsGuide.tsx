@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { StakesLabel } from './StakesLabel';
 import {
   formatColors,
   getClassicFormat,
@@ -45,9 +46,11 @@ function FormatBlock({
       ]}
     >
       {isStakes ? <View style={styles.stakesStripe} /> : null}
-      <Text style={[styles.blockTitle, { color: accent }, isStakes && styles.blockTitleStakes]}>
-        {title}
-      </Text>
+      {isStakes ? (
+        <StakesLabel flame style={[styles.blockTitle, styles.blockTitleStakes]} />
+      ) : (
+        <Text style={[styles.blockTitle, { color: accent }]}>{title}</Text>
+      )}
       <Text style={styles.blockTagline}>{tagline}</Text>
       {shown.map((line) => (
         <Text key={line} style={[styles.bullet, compact && styles.bulletCompact]}>
@@ -168,6 +171,7 @@ const styles = StyleSheet.create({
   },
   blockStakes: {
     borderWidth: 1,
+    borderColor: formatColors.stakesBorder,
   },
   stakesStripe: {
     position: 'absolute',
@@ -175,7 +179,7 @@ const styles = StyleSheet.create({
     top: 0,
     bottom: 0,
     width: 4,
-    backgroundColor: formatColors.stakes,
+    backgroundColor: formatColors.stakesStrong,
   },
   blockTitleStakes: {
     marginLeft: 2,
