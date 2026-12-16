@@ -5,6 +5,7 @@ import { colors } from '../theme/colors';
 
 const sections = SITE_SEO.landingSections ?? [];
 const faq = SITE_SEO.faq ?? [];
+const guides = SITE_SEO.guidePages ?? [];
 
 /**
  * Crawlable copy for search engines — muted block at the bottom of the public home landing.
@@ -35,6 +36,30 @@ export function SiteSeoLandingContent() {
               <Text style={styles.faqQuestion}>{item.question}</Text>
               <Text style={styles.body}>{item.answer}</Text>
             </View>
+          ))}
+        </View>
+      ) : null}
+      {guides.length > 0 ? (
+        <View style={styles.section}>
+          <Text style={styles.heading} accessibilityRole="header">
+            Guides
+          </Text>
+          {guides.map((guide) => (
+            <Text key={guide.path} style={styles.body}>
+              <Text
+                style={styles.guideLink}
+                accessibilityRole="link"
+                onPress={
+                  Platform.OS === 'web'
+                    ? () => {
+                        window.location.href = guide.path;
+                      }
+                    : undefined
+                }
+              >
+                {guide.pageTitle.replace(` | ${SITE_SEO.siteName}`, '')}
+              </Text>
+            </Text>
           ))}
         </View>
       ) : null}
@@ -75,5 +100,10 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     lineHeight: 20,
     marginBottom: 4,
+  },
+  guideLink: {
+    color: colors.accent,
+    fontWeight: '600',
+    textDecorationLine: 'underline',
   },
 });

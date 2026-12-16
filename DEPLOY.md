@@ -265,9 +265,17 @@ The web build adds **`robots.txt`**, **`sitemap.xml`**, and SEO meta tags (title
    - **DNS:** If you use a custom domain, add the TXT record Google gives you at your registrar.
 4. **Sitemaps** → submit `https://finelinesports.vercel.app/sitemap.xml`.
 5. **URL inspection** → paste `https://finelinesports.vercel.app/` → **Request indexing** (do the same for `/login` if you want).
-6. Wait **days to a few weeks** for first results. Ranking for competitive terms (e.g. “NBA picks”) takes content and links; you will show up sooner for **“Fine Line” + your domain** once indexed.
+6. Wait **days to a few weeks** for first results. Ranking for competitive terms (e.g. “NBA picks”) takes content and links; you will show up sooner for **“Fine Line sport win totals”** or your exact domain once indexed.
 
-**Help ranking:** link to the site from social bios, Reddit posts, league group chats; keep **`/privacy`** and **`/terms`** live (trust signals). Edit **`src/content/site-seo.json`** (title, description, keywords, landing copy) before deploy — `npm run build:web` injects that into `dist/index.html`, `robots.txt`, and `sitemap.xml`.
+**Help ranking:** link to the site from social bios, Reddit posts, league group chats; keep **`/privacy`** and **`/terms`** live (trust signals). Edit **`src/content/site-seo.json`** (title, description, keywords, landing copy) before deploy — `npm run build:web` injects that into `dist/index.html`, static **`/guides/*`** pages, `robots.txt`, and `sitemap.xml`.
+
+**If rankings dropped after a redesign**
+
+- **One canonical hostname:** Production should use **`https://www.finelinesport.com`** everywhere. Set Vercel **`EXPO_PUBLIC_SITE_URL`** to that origin (not `finelinesports.vercel.app`). The build redirects `finelinesports.vercel.app` → the custom domain so Google does not split signals across two URLs.
+- **Search Console property:** Verify **`https://www.finelinesport.com`** (URL prefix), submit **`https://www.finelinesport.com/sitemap.xml`**, then **URL inspection** → Request indexing for `/`, `/home`, and each **`/guides/…`** page.
+- **Check indexing:** Search **`site:finelinesport.com`**. If you see few or no Fine Line pages, meta tags alone will not restore rankings — fix indexing first.
+- **Query mismatch:** You may have ranked #3 for a **branded or long-tail** query (e.g. “fine line nba win totals”) while broad terms (“NBA picks”, “win totals odds”) are dominated by Vegas Insider, FanDuel, etc. Track the exact query in Search Console → Performance.
+- **Name collision:** Another product uses **“Fine Line”** for soccer (`getfineline.app`). Use **“Fine Line sport”** / **win totals** in titles and backlinks so Google ties your site to NBA/AFL, not soccer.
 
 ---
 
