@@ -31,7 +31,8 @@ Set `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` (or legacy `SUPABASE_ANON_KEY`
 | [`update-afl-pick-unlock-2027.sql`](supabase/update-afl-pick-unlock-2027.sql) | Open AFL pick editing until 2027 season start (Supabase + app lock) |
 | [`update-ou-lines-2026-27.sql`](supabase/update-ou-lines-2026-27.sql) | Update **2026–27** win-total O/U lines only (keeps records and picks) |
 | [`update-ou-lines-phi-por-gsw-phx-oct-2026.sql`](supabase/update-ou-lines-phi-por-gsw-phx-oct-2026.sql) | **Line moves:** PHI 49.5→50.5, POR 41.5→42.5, GSW 40.5→35.5, PHX 40.5→39.5 |
-| [`update-team-records-dec-14-2026.sql`](supabase/update-team-records-dec-14-2026.sql) | **Season records:** all 30 teams W-L through ~14 Dec 2026 |
+| [update-team-records-dec-21-2026.sql](https://github.com/fineline27/Fine-Line/blob/main/supabase/update-team-records-dec-21-2026.sql) (`supabase/…`) | **Season records:** all 30 teams W-L through ~21 Dec 2026 — open link → copy → SQL Editor |
+| [update-team-records-dec-14-2026.sql](https://github.com/fineline27/Fine-Line/blob/main/supabase/update-team-records-dec-14-2026.sql) (`supabase/…`) | Prior snapshot (~14 Dec 2026) |
 | [`update-team-records-dec-3-2026.sql`](supabase/update-team-records-dec-3-2026.sql) | Prior snapshot (~3 Dec 2026) |
 | [`update-team-records-nov-30-2026.sql`](supabase/update-team-records-nov-30-2026.sql) | Prior snapshot (~30 Nov 2026) |
 | [`update-team-records-nov-26-2026.sql`](supabase/update-team-records-nov-26-2026.sql) | Prior snapshot (~26 Nov 2026) |
